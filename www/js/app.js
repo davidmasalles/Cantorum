@@ -1,7 +1,7 @@
 // Cantorum — app principal (sin frameworks, sin paso de compilación).
 import * as db from './db.js';
 import { MultiPlayer, noteLabel } from './player.js';
-import { ScoreView } from './score.js';
+import { ScoreView, preloadPdfEngine } from './score.js';
 
 const VOICES = [
   { id: 'S', name: 'Soprano' },
@@ -10,6 +10,19 @@ const VOICES = [
   { id: 'B', name: 'Bajo' },
 ];
 const RATES = [0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1, 1.1, 1.25];
+
+// Secciones del menú principal. Cada canto lleva "section" en su song.json (por defecto: motecta).
+const SECTIONS = [
+  { id: 'kyriale', name: 'Kyriale Romanum', sub: 'Canto gregoriano del Ordinario de la Misa', img: 'img/kyriale.jpg', pos: '50% 38%',
+    empty: 'Aquí estará el Kyriale completo. Muy pronto agregaremos sus cantos.' },
+  { id: 'missa', name: 'Missa brevis', sub: 'Misas polifónicas', img: 'img/missa.jpg', pos: '50% 22%',
+    empty: 'Aquí estarán las misas polifónicas. Por ahora esta sección está vacía.' },
+  { id: 'motecta', name: 'Motecta sacra', sub: 'Motetes polifónicos', img: 'img/motecta.jpg', pos: '50% 40%',
+    empty: 'Aún no hay motetes en esta sección.' },
+];
+const DEFAULT_SECTION = 'motecta';
+const sectionOf = song => SECTIONS.some(x => x.id === song.section) ? song.section : DEFAULT_SECTION;
+const sectionById = id => SECTIONS.find(x => x.id === id);
 
 const $app = document.getElementById('app');
 let cleanup = null;
@@ -83,9 +96,10 @@ async function route() {
   const hash = location.hash.replace(/^#\/?/, '');
   const [view, id] = hash.split('/').map(decodeURIComponent);
   if (view === 'song' && id) return showSong(id);
-  if (view === 'add') return showForm(null);
+  if (view === 's' && sectionById(id)) return showSection(id);
+  if (view === 'add') return showForm(null, sectionById(id) ? id : DEFAULT_SECTION);
   if (view === 'edit' && id) return showForm(id);
-  return showLibrary();
+  return showHome();
 }
 window.addEventListener('hashchange', route);
 const go = path => { location.hash = path; };
@@ -113,22 +127,57 @@ function confirmSheet(title, text, okLabel, danger = false) {
 }
 
 // ================= BIBLIOTECA =================
-async function showLibrary() {
+const CREDITS = `“O magnum mysterium”: edición de James Gibb.<br>Audios y partituras de “Adoremus in aeternum” y “Ave Maria”: ccwatershed.org.<br>“Iesu dulcis memoria”: edición de Nancho Álvarez (tomasluisdevictoria.org).`;
+
+async function showHome() {
   const el = h(`<div class="screen">
-    <div class="library-head">
-      <div class="eyebrow">Práctica coral polifónica</div>
-      <h1><img class="mark" src="icons/logo-mark.png" alt="">Cantorum</h1>
-      <p>Escucha cada voz mientras sigues la partitura.</p>
+    <div class="list home">
+      <div class="library-head home-head">
+        <h1><img class="mark" src="icons/logo-mark.png" alt="">Cantorum</h1>
+        <p>Práctica coral: canto gregoriano y polifonía sacra.</p>
+      </div>
+      <div class="sections"></div>
+      <div class="foot">${CREDITS}</div>
     </div>
-    <label class="search">${ICON.search}<input type="search" placeholder="Buscar canto o compositor" autocomplete="off"></label>
-    <div class="list"></div>
+  </div>`);
+  $app.replaceChildren(el);
+  const { bundled, user } = await loadAllSongs();
+  const all = [...bundled, ...user];
+  const box = el.querySelector('.sections');
+  box.innerHTML = SECTIONS.map(sec => {
+    const n = all.filter(s => sectionOf(s) === sec.id).length;
+    return `<button class="section-card" data-s="${sec.id}">
+      <img src="${sec.img}" alt="" style="object-position:${sec.pos}" loading="eager">
+      <span class="sc-text"><span class="sc-title">${esc(sec.name)}</span>
+      <span class="sc-sub">${esc(sec.sub)} · ${n ? n + (n === 1 ? ' canto' : ' cantos') : 'próximamente'}</span></span>
+    </button>`;
+  }).join('');
+  box.querySelectorAll('.section-card').forEach(c => c.onclick = () => go('/s/' + c.dataset.s));
+}
+
+async function showSection(secId) {
+  const sec = sectionById(secId);
+  const el = h(`<div class="screen">
+    <div class="topbar">
+      <button class="icon-btn" data-back aria-label="Volver">${ICON.back}</button>
+      <h1>${esc(sec.name)}<span class="sub">${esc(sec.sub)}</span></h1>
+      <span class="icon-btn"></span>
+    </div>
+    <div class="list">
+      <div class="section-banner"><img src="${sec.img}" alt="" style="object-position:${sec.pos}"></div>
+      <label class="search">${ICON.search}<input type="search" placeholder="Buscar canto o compositor" autocomplete="off"></label>
+      <div class="songs"></div>
+    </div>
     <button class="fab">${ICON.plus}Agregar canto</button>
   </div>`);
   $app.replaceChildren(el);
-  el.querySelector('.fab').onclick = () => go('/add');
-  const list = el.querySelector('.list');
+  el.querySelector('[data-back]').onclick = () => go('/');
+  el.querySelector('.fab').onclick = () => go('/add/' + sec.id);
+  const list = el.querySelector('.songs');
   const input = el.querySelector('input');
-  const { bundled, user } = await loadAllSongs();
+  const all = await loadAllSongs();
+  const bundled = all.bundled.filter(s => sectionOf(s) === sec.id);
+  const user = all.user.filter(s => sectionOf(s) === sec.id);
 
   const card = s => {
     const v = (s.versions && s.versions[0] && s.versions[0].tracks) || {};
@@ -144,11 +193,11 @@ async function showLibrary() {
     const q = input.value.trim().toLowerCase();
     const f = s => !q || `${s.title} ${s.composer}`.toLowerCase().includes(q);
     const b = bundled.filter(f), u = user.filter(f);
+    if (!bundled.length && !user.length) { list.innerHTML = `<div class="empty">${esc(sec.empty)}</div>`; return; }
     list.innerHTML = `
-      ${b.length ? `<div class="section-label">Repertorio incluido</div>${b.map(card).join('')}` : ''}
-      <div class="section-label">Mis cantos</div>
-      ${u.length ? u.map(card).join('') : `<div class="empty">${q ? 'Sin resultados.' : 'Aún no has agregado cantos.<br>Toca <b>Agregar canto</b> para subir una partitura en PDF y los audios de cada voz.'}</div>`}
-      <div class="foot">“O magnum mysterium”: edición de James Gibb.<br>Audios y partituras de “Adoremus in aeternum” y “Ave Maria”: ccwatershed.org.<br>“Iesu dulcis memoria”: edición de Nancho Álvarez (tomasluisdevictoria.org).</div>`;
+      ${b.length ? `<div class="section-label">Repertorio</div>${b.map(card).join('')}` : ''}
+      ${u.length ? `<div class="section-label">Mis cantos</div>${u.map(card).join('')}` : ''}
+      ${!b.length && !u.length ? '<div class="empty">Sin resultados.</div>' : ''}`;
     list.querySelectorAll('.song-card').forEach(c => c.onclick = () => go('/song/' + encodeURIComponent(c.dataset.id)));
   };
   input.oninput = render;
@@ -413,7 +462,7 @@ async function showSong(id) {
   syncCollapse();
 
   // ---- Menú ----
-  q('[data-back]').onclick = () => history.length > 1 ? history.back() : go('/');
+  q('[data-back]').onclick = () => go('/s/' + sectionOf(song));
   q('[data-menu]').onclick = () => {
     const vs = song.versions || [];
     const c = h(`<div><h3>${esc(song.title)}</h3>
@@ -433,7 +482,7 @@ async function showSong(id) {
     const del = c.querySelector('[data-del]'); if (del) del.onclick = async () => {
       closeSheet();
       if (await confirmSheet('¿Eliminar este canto?', 'Se borrarán la partitura y los audios guardados en este teléfono. No se puede deshacer.', 'Eliminar', true)) {
-        await deleteUserSong(song); toast('Canto eliminado'); go('/');
+        await deleteUserSong(song); toast('Canto eliminado'); go('/s/' + sectionOf(song));
       }
     };
     openSheet(c);
@@ -541,8 +590,9 @@ async function isPdf(file) {
 const isAudio = f => f && (/^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|aif|aiff|caf|ogg|oga|opus|flac)$/i.test(f.name));
 const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 
-async function showForm(id) {
+async function showForm(id, secId = DEFAULT_SECTION) {
   const existing = id ? await db.getSong(id) : null;
+  if (existing) secId = sectionOf(existing);
   if (id && !existing) { toast('Solo se pueden editar los cantos que agregaste'); return go('/'); }
   const v0 = existing?.versions?.[0]?.tracks || {};
   const info = {};
@@ -560,6 +610,8 @@ async function showForm(id) {
       <span class="icon-btn"></span>
     </div>
     <form class="form" novalidate>
+      <div class="field"><label>Sección</label>
+        <div class="seg">${SECTIONS.map(x => `<label><input type="radio" name="section" value="${x.id}" ${x.id === secId ? 'checked' : ''}><span>${esc(x.name)}</span></label>`).join('')}</div></div>
       <div class="field"><label>Título *</label><input type="text" name="title" required maxlength="120" placeholder="p. ej. Ave Maria" value="${esc(existing?.title || '')}"></div>
       <div class="field"><label>Compositor</label><input type="text" name="composer" maxlength="120" placeholder="p. ej. Tomás Luis de Victoria" value="${esc(existing?.composer || '')}"></div>
       <div class="field"><label>Partitura (solo PDF) *</label>
@@ -584,7 +636,7 @@ async function showForm(id) {
     </form>
   </div>`);
   $app.replaceChildren(el);
-  el.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : go('/');
+  el.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : go('/s/' + secId);
   const err = el.querySelector('.error');
 
   const paint = slot => {
@@ -639,6 +691,7 @@ async function showForm(id) {
       }
       await db.saveSong({
         id: sid, title, composer: fd.get('composer').trim(), info: fd.get('info').trim(),
+        section: sectionById(fd.get('section')) ? fd.get('section') : secId,
         score: `${sid}/score`, startNotes: notes,
         versions: [{ name: 'Audios', tracks }],
         createdAt: existing?.createdAt || Date.now(), updatedAt: Date.now(),
@@ -654,4 +707,23 @@ async function showForm(id) {
   };
 }
 
-route();
+// ---------- arranque ----------
+const SPLASH_MS = 5000;
+async function boot() {
+  const t0 = performance.now();
+  const splash = document.getElementById('splash');
+  const preload = Promise.allSettled([
+    loadAllSongs(),
+    preloadPdfEngine(),
+    ...SECTIONS.map(x => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = x.img; })),
+  ]);
+  route();
+  await preload;
+  const wait = Math.max(0, SPLASH_MS - (performance.now() - t0));
+  setTimeout(() => {
+    if (!splash) return;
+    splash.classList.add('hide');
+    setTimeout(() => splash.remove(), 700);
+  }, wait);
+}
+boot();

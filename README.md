@@ -55,6 +55,16 @@ npm run serve        # abre http://localhost:8080
 
 Para verla como en un teléfono, usa el modo “dispositivo” de Chrome o Safari. El servidor tiene que admitir peticiones *Range* (`http-server` las admite, pero `python -m http.server` no). Sin eso no se puede adelantar ni retroceder el audio.
 
+## Secciones del menú principal
+
+| `section` | Nombre en la app | Contenido |
+|---|---|---|
+| `kyriale` | Kyriale Romanum | Canto gregoriano del Ordinario |
+| `missa` | Missa brevis | Misas polifónicas |
+| `motecta` | Motecta sacra | Motetes polifónicos (valor por defecto) |
+
+Las imágenes de cada sección están en `www/img/`. Se cambian reemplazando el archivo (mismo nombre).
+
 ## Agregar un canto al repertorio incluido
 
 1. Crea la carpeta `www/songs/<id>/` y pon dentro `score.pdf` y los audios.
@@ -62,6 +72,7 @@ Para verla como en un teléfono, usa el modo “dispositivo” de Chrome o Safar
    ```json
    {
      "title": "Ave Maria", "composer": "Tomás Luis de Victoria",
+     "section": "motecta",
      "info": "...", "score": "score.pdf",
      "startNotes": { "S": "G4", "A": "D4", "T": "B3", "B": "G2" },
      "systems": [],

@@ -23,6 +23,9 @@ function getPdfjs() {
 
 const MAX_CANVAS_PIXELS = 12e6; // límite seguro para Safari iOS
 
+/** Carga el motor de partituras por adelantado (se usa durante la pantalla de inicio). */
+export function preloadPdfEngine() { return getPdfjs().catch(() => {}); }
+
 export class ScoreView {
   constructor(scroller, { onBarTap, onTap } = {}) {
     this.scroller = scroller;

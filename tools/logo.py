@@ -10,7 +10,7 @@ FONT = os.path.join(HERE, 'fuentes', 'UncialAntiqua-Regular.ttf')   # SIL Open F
 SS = 2048
 YELLOW = (240, 192, 38)
 INK = (20, 16, 12)
-DARK = (20, 17, 15)
+DARK = (0, 0, 0)          # fondo negro de la pantalla de inicio
 
 def bezier(p0, p1, p2, p3, n=24):
     return [(((1-t)**3)*p0[0] + 3*((1-t)**2)*t*p1[0] + 3*(1-t)*t*t*p2[0] + t**3*p3[0],
@@ -62,6 +62,7 @@ if __name__ == '__main__':
     for s in (1024, 512, 192):
         icon(s).save(f'www/icons/icon-{s}.png')
     icon(256, rounded=True).save('www/icons/logo-mark.png')
+    icon(512, rounded=True).save('www/icons/splash-logo.png')
     icon(1024).save('assets/icon-only.png')
     foreground(1024).save('assets/icon-foreground.png')
     Image.new('RGB', (1024, 1024), YELLOW).save('assets/icon-background.png')
