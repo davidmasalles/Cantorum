@@ -1,0 +1,171 @@
+{
+ "title": "Ave Maria",
+ "composer": "Atrib. Tomás Luis de Victoria (1548–1611)",
+ "voicing": "SATB",
+ "info": "Motete a 4 voces. Empieza con el íncipit gregoriano «Ave Maria» (compás 1) y sigue la polifonía; desde «Sancta Maria» la música pasa a 3/4 y vuelve a 4/4 en «hora mortis nostrae». Partitura y grabaciones: ccwatershed.org/victoria.",
+ "score": "score.pdf",
+ "startNotes": {
+  "S": "B4",
+  "A": "G4",
+  "T": "E4",
+  "B": "B3"
+ },
+ "systems": [
+  {
+   "page": 1,
+   "top": 54.0,
+   "bottom": 104.0,
+   "x": [
+    379.0,
+    569.0
+   ]
+  },
+  {
+   "page": 1,
+   "top": 92.0,
+   "bottom": 306.5,
+   "x": [
+    77.0,
+    169.0,
+    241.0,
+    311.5,
+    393.0,
+    464.8,
+    569.0
+   ]
+  },
+  {
+   "page": 1,
+   "top": 316.5,
+   "bottom": 530.0,
+   "x": [
+    73.5,
+    171.2,
+    238.8,
+    325.8,
+    394.2,
+    482.8,
+    569.0
+   ]
+  },
+  {
+   "page": 1,
+   "top": 538.0,
+   "bottom": 762.5,
+   "x": [
+    73.5,
+    194.2,
+    284.2,
+    382.0,
+    476.5,
+    569.0
+   ]
+  },
+  {
+   "page": 2,
+   "top": 39.0,
+   "bottom": 261.0,
+   "x": [
+    73.5,
+    134.0,
+    180.2,
+    247.8,
+    285.5,
+    352.5,
+    387.0,
+    443.5,
+    481.0,
+    535.2,
+    569.0
+   ]
+  },
+  {
+   "page": 2,
+   "top": 278.5,
+   "bottom": 488.0,
+   "x": [
+    73.5,
+    167.0,
+    216.5,
+    285.2,
+    335.0,
+    434.0,
+    500.0,
+    569.0
+   ]
+  },
+  {
+   "page": 2,
+   "top": 543.5,
+   "bottom": 757.5,
+   "x": [
+    73.5,
+    183.8,
+    277.8,
+    378.0,
+    464.5,
+    498.0,
+    532.0,
+    567.5
+   ]
+  }
+ ],
+ "versions": [
+  {
+   "name": "Grabación",
+   "tracks": {
+    "S": "soprano.mp3",
+    "A": "alto.mp3",
+    "T": "tenor.mp3",
+    "B": "bass.mp3",
+    "ALL": "tutti.mp3"
+   },
+   "barTimes": [
+    0.55,
+    5.35,
+    7.58,
+    9.66,
+    11.77,
+    13.91,
+    16.0,
+    18.08,
+    20.19,
+    22.2,
+    24.25,
+    26.41,
+    28.53,
+    30.61,
+    32.71,
+    34.8,
+    36.86,
+    38.95,
+    41.0,
+    42.16,
+    43.91,
+    45.48,
+    47.03,
+    48.6,
+    50.18,
+    51.75,
+    53.29,
+    54.88,
+    56.43,
+    57.99,
+    59.59,
+    61.13,
+    62.74,
+    64.29,
+    65.85,
+    67.36,
+    69.85,
+    72.33,
+    74.8,
+    77.3,
+    80.5,
+    82.4,
+    84.4
+   ],
+   "note": "Con todas las voces activas suena la grabación completa; al silenciar o destacar una voz se usan las pistas individuales."
+  }
+ ]
+}
