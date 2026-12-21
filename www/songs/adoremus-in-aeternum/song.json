@@ -1,0 +1,109 @@
+{
+ "title": "Adoremus in aeternum",
+ "composer": "Francisco Guerrero (1528–1599)",
+ "voicing": "SATB",
+ "info": "Contrafactum de la «Missa Beata Mater». Soprano y contralto cantan en canon (Canon / Resolutio); en azul, el texto original «Beata mater». Texto: Adorémus in aetérnum sanctíssimum Sacraméntum («Adoremos por siempre el santísimo Sacramento»). Partitura y grabaciones: ccwatershed.org.",
+ "score": "score.pdf",
+ "startNotes": {
+  "S": "A4",
+  "A": "E4",
+  "T": "A3",
+  "B": "A3"
+ },
+ "systems": [
+  {
+   "page": 1,
+   "top": 171.0,
+   "bottom": 445.5,
+   "x": [
+    92.0,
+    170.0,
+    245.5,
+    321.0,
+    396.8,
+    472.5,
+    563.2
+   ]
+  },
+  {
+   "page": 1,
+   "top": 481.5,
+   "bottom": 758.0,
+   "x": [
+    65.5,
+    165.5,
+    250.0,
+    342.2,
+    419.8,
+    492.2,
+    563.2
+   ]
+  },
+  {
+   "page": 2,
+   "top": 61.5,
+   "bottom": 359.5,
+   "x": [
+    65.5,
+    177.2,
+    268.8,
+    375.0,
+    472.2,
+    563.2
+   ]
+  },
+  {
+   "page": 2,
+   "top": 482.0,
+   "bottom": 758.0,
+   "x": [
+    65.5,
+    175.5,
+    247.2,
+    332.2,
+    420.0,
+    506.5,
+    562.5
+   ]
+  }
+ ],
+ "versions": [
+  {
+   "name": "Grabación",
+   "tracks": {
+    "S": "soprano.mp3",
+    "A": "alto.mp3",
+    "T": "tenor.mp3",
+    "B": "bass.mp3",
+    "ALL": "tutti.mp3"
+   },
+   "barTimes": [
+    0.49,
+    2.65,
+    4.85,
+    7.08,
+    9.25,
+    11.37,
+    13.55,
+    15.75,
+    17.94,
+    20.13,
+    22.34,
+    24.49,
+    26.7,
+    28.9,
+    31.03,
+    33.2,
+    35.39,
+    37.6,
+    39.73,
+    41.96,
+    44.21,
+    46.5,
+    49.59,
+    52.3
+   ],
+   "note": "Con todas las voces activas suena la grabación del coro completo; al silenciar o destacar una voz se usan las pistas individuales."
+  }
+ ]
+}

@@ -148,7 +148,7 @@ async function showLibrary() {
       ${b.length ? `<div class="section-label">Repertorio incluido</div>${b.map(card).join('')}` : ''}
       <div class="section-label">Mis cantos</div>
       ${u.length ? u.map(card).join('') : `<div class="empty">${q ? 'Sin resultados.' : 'Aún no has agregado cantos.<br>Toca <b>Agregar canto</b> para subir una partitura en PDF y los audios de cada voz.'}</div>`}
-      <div class="foot">Partitura de “O magnum mysterium”: edición de James Gibb.<br>Audios incluidos: ccwatershed.org.</div>`;
+      <div class="foot">“O magnum mysterium”: edición de James Gibb.<br>Audios y partitura de “Adoremus in aeternum”: ccwatershed.org.</div>`;
     list.querySelectorAll('.song-card').forEach(c => c.onclick = () => go('/song/' + encodeURIComponent(c.dataset.id)));
   };
   input.oninput = render;
@@ -315,6 +315,8 @@ async function showSong(id) {
     playBtn.innerHTML = player.playing ? ICON.pause : ICON.play;
     playBtn.setAttribute('aria-label', player.playing ? 'Pausa' : 'Reproducir');
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = player.playing ? 'playing' : 'paused';
+    // Al empezar a sonar, lleva la partitura al compás actual
+    if (player.playing && barTimes && score.follow) { score._userScrollAt = 0; score._placeHighlight(barAt(player.currentTime), true); }
   });
   seek.addEventListener('input', () => { seeking = true; const t = seek.value / 1000 * (player.duration || 0); timeEl.textContent = `${fmt(t)} / ${fmt(player.duration)}`; if (barTimes) barEl.textContent = `Comp. ${barAt(t) + 1}/${barCount()}`; });
   seek.addEventListener('change', () => { seeking = false; player.seek(seek.value / 1000 * (player.duration || 0)); score._userScrollAt = 0; score.showBar(barAt(player.currentTime), true); });
