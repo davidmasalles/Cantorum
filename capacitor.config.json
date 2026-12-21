@@ -1,0 +1,12 @@
+{
+  "appId": "com.cantorum.app",
+  "appName": "Cantorum",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#14110f"
+  },
+  "android": {
+    "backgroundColor": "#14110f"
+  }
+}

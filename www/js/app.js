@@ -1,0 +1,655 @@
+// Cantorum — app principal (sin frameworks, sin paso de compilación).
+import * as db from './db.js';
+import { MultiPlayer, noteLabel } from './player.js';
+import { ScoreView } from './score.js';
+
+const VOICES = [
+  { id: 'S', name: 'Soprano' },
+  { id: 'A', name: 'Contralto' },
+  { id: 'T', name: 'Tenor' },
+  { id: 'B', name: 'Bajo' },
+];
+const RATES = [0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1, 1.1, 1.25];
+
+const $app = document.getElementById('app');
+let cleanup = null;
+
+// ---------- utilidades ----------
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = t => { t = Math.max(0, t || 0); const m = Math.floor(t / 60); const s = Math.floor(t % 60); return `${m}:${String(s).padStart(2, '0')}`; };
+const h = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+function toast(msg, ms = 2200) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), ms);
+}
+const ICON = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>',
+  prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 6l-8 6 8 6z" fill="currentColor"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14M6 6l8 6-8 6z" fill="currentColor"/></svg>',
+  loop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  person: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  follow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>',
+  fs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  fsExit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+};
+
+// ---------- fuente de cantos (incluidos + del usuario) ----------
+const objectUrls = new Set();
+async function loadBundled() {
+  try {
+    const ids = await (await fetch('songs/index.json')).json();
+    const songs = await Promise.all(ids.map(async id => {
+      const s = await (await fetch(`songs/${id}/song.json`)).json();
+      return { ...s, id, source: 'bundled' };
+    }));
+    return songs;
+  } catch (e) { console.warn('No se pudieron cargar los cantos incluidos', e); return []; }
+}
+async function loadAllSongs() {
+  const [bundled, user] = await Promise.all([loadBundled(), db.listSongs().catch(() => [])]);
+  user.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  return { bundled, user: user.map(s => ({ ...s, source: 'user' })) };
+}
+async function findSong(id) {
+  const { bundled, user } = await loadAllSongs();
+  return [...bundled, ...user].find(s => s.id === id);
+}
+async function resolveUrl(song, ref) {
+  if (!ref) return null;
+  if (song.source === 'bundled') return `songs/${song.id}/${ref}`;
+  const blob = await db.getFileBlob(ref);
+  if (!blob) return null;
+  const url = URL.createObjectURL(blob); objectUrls.add(url); return url;
+}
+async function loadScoreData(song) {
+  if (song.source === 'bundled') return new Uint8Array(await (await fetch(`songs/${song.id}/${song.score}`)).arrayBuffer());
+  const blob = await db.getFileBlob(song.score);
+  return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+}
+function revokeUrls() { objectUrls.forEach(u => URL.revokeObjectURL(u)); objectUrls.clear(); }
+
+// ---------- enrutador ----------
+async function route() {
+  if (cleanup) { try { cleanup(); } catch (e) { console.warn(e); } cleanup = null; }
+  closeSheet();
+  const hash = location.hash.replace(/^#\/?/, '');
+  const [view, id] = hash.split('/').map(decodeURIComponent);
+  if (view === 'song' && id) return showSong(id);
+  if (view === 'add') return showForm(null);
+  if (view === 'edit' && id) return showForm(id);
+  return showLibrary();
+}
+window.addEventListener('hashchange', route);
+const go = path => { location.hash = path; };
+
+// ---------- hoja inferior ----------
+function openSheet(content) {
+  closeSheet();
+  const bg = h('<div class="sheet-bg"></div>');
+  const sh = h('<div class="sheet" role="dialog"><div class="grab"></div></div>');
+  sh.append(content);
+  bg.addEventListener('click', closeSheet);
+  document.body.append(bg, sh);
+  return sh;
+}
+function closeSheet() { document.querySelectorAll('.sheet, .sheet-bg').forEach(e => e.remove()); }
+function confirmSheet(title, text, okLabel, danger = false) {
+  return new Promise(res => {
+    const c = h(`<div><h3>${esc(title)}</h3><p>${esc(text)}</p>
+      <button class="opt ${danger ? 'danger' : ''}" data-ok>${esc(okLabel)}</button>
+      <button class="opt" data-no>Cancelar</button></div>`);
+    c.querySelector('[data-ok]').onclick = () => { closeSheet(); res(true); };
+    c.querySelector('[data-no]').onclick = () => { closeSheet(); res(false); };
+    openSheet(c);
+  });
+}
+
+// ================= BIBLIOTECA =================
+async function showLibrary() {
+  const el = h(`<div class="screen">
+    <div class="library-head">
+      <div class="eyebrow">Práctica coral polifónica</div>
+      <h1><img class="mark" src="icons/logo-mark.png" alt="">Cantorum</h1>
+      <p>Escucha cada voz mientras sigues la partitura.</p>
+    </div>
+    <label class="search">${ICON.search}<input type="search" placeholder="Buscar canto o compositor" autocomplete="off"></label>
+    <div class="list"></div>
+    <button class="fab">${ICON.plus}Agregar canto</button>
+  </div>`);
+  $app.replaceChildren(el);
+  el.querySelector('.fab').onclick = () => go('/add');
+  const list = el.querySelector('.list');
+  const input = el.querySelector('input');
+  const { bundled, user } = await loadAllSongs();
+
+  const card = s => {
+    const v = (s.versions && s.versions[0] && s.versions[0].tracks) || {};
+    const dots = VOICES.map(x => `<span class="dot ${v[x.id] ? '' : 'off'}" style="background:var(--${x.id})">${x.id}</span>`).join('');
+    const initial = (s.title || '?').trim()[0]?.toUpperCase() || '♪';
+    return `<button class="song-card" data-id="${esc(s.id)}">
+      <div class="glyph">${esc(initial)}</div>
+      <div class="meta"><div class="t">${esc(s.title)}</div><div class="c">${esc(s.composer || 'Compositor desconocido')}</div>
+      <div class="dots">${dots}${s.source === 'user' ? '<span class="badge">Mío</span>' : ''}</div></div>
+    </button>`;
+  };
+  const render = () => {
+    const q = input.value.trim().toLowerCase();
+    const f = s => !q || `${s.title} ${s.composer}`.toLowerCase().includes(q);
+    const b = bundled.filter(f), u = user.filter(f);
+    list.innerHTML = `
+      ${b.length ? `<div class="section-label">Repertorio incluido</div>${b.map(card).join('')}` : ''}
+      <div class="section-label">Mis cantos</div>
+      ${u.length ? u.map(card).join('') : `<div class="empty">${q ? 'Sin resultados.' : 'Aún no has agregado cantos.<br>Toca <b>Agregar canto</b> para subir una partitura en PDF y los audios de cada voz.'}</div>`}
+      <div class="foot">Partitura de “O magnum mysterium”: edición de James Gibb.<br>Audios incluidos: ccwatershed.org.</div>`;
+    list.querySelectorAll('.song-card').forEach(c => c.onclick = () => go('/song/' + encodeURIComponent(c.dataset.id)));
+  };
+  input.oninput = render;
+  render();
+}
+
+// ================= CANTO (partitura + reproductor) =================
+async function showSong(id) {
+  const song = await findSong(id);
+  if (!song) { toast('No se encontró el canto'); return go('/'); }
+  const prefs = loadPrefs(song.id);
+  const el = h(`<div class="screen">
+    <div class="topbar">
+      <button class="icon-btn" data-back aria-label="Volver">${ICON.back}</button>
+      <h1>${esc(song.title)}<span class="sub">${esc(song.composer || '')}</span></h1>
+      <button class="icon-btn" data-menu aria-label="Más opciones">${ICON.more}</button>
+    </div>
+    <div class="score-area"><div class="score-wrap"><div class="score-loading">Cargando partitura…</div></div></div>
+    <div class="player ${prefs.collapsed ? 'collapsed' : ''}">
+      <div class="progress-row">
+        <span class="barno">—</span>
+        <input class="seek" type="range" min="0" max="1000" value="0" aria-label="Posición">
+        <span class="time">0:00 / 0:00</span>
+      </div>
+      <div class="transport">
+        <button class="t-btn" data-loop aria-label="Bucle">${ICON.loop}<small>Bucle</small></button>
+        <button class="t-btn" data-prev aria-label="Compás anterior">${ICON.prev}</button>
+        <button class="play-btn" data-play aria-label="Reproducir">${ICON.play}</button>
+        <button class="t-btn" data-next aria-label="Compás siguiente">${ICON.next}</button>
+        <button class="rate-btn" data-rate aria-label="Velocidad">1×</button>
+      </div>
+      <div class="mixer"></div>
+      <div class="player-tools">
+        <button class="chip" data-notes>${ICON.note}Notas iniciales</button>
+        <button class="chip" data-focus>${ICON.person}Mi voz</button>
+        <button class="chip" data-collapse>${ICON.chev}Ocultar</button>
+      </div>
+    </div>
+  </div>`);
+  $app.replaceChildren(el);
+
+  const q = s => el.querySelector(s);
+  const scroller = q('.score-wrap');
+  const player = new MultiPlayer();
+  window.cantorumPlayer = player; // útil para depurar desde la consola
+  let version = Math.min(prefs.version || 0, (song.versions?.length || 1) - 1);
+  let barTimes = null;
+  let loopState = 0, loopA = null;
+
+  // Zoom / seguir
+  const zoomCtl = h(`<div class="zoom-ctl">
+    <button data-zin aria-label="Acercar">+</button>
+    <button data-zout aria-label="Alejar">−</button>
+    <button data-follow aria-label="Seguir compás" class="${prefs.follow !== false ? 'on' : ''}">${ICON.follow}</button>
+    <button data-fs aria-label="Pantalla completa">${ICON.fs}</button></div>`);
+  q('.score-area').append(zoomCtl);
+
+  const score = new ScoreView(scroller, {
+    onBarTap: i => { if (barTimes) { player.seek(barTimes[i] + 0.01); updateUI(); } },
+    // En pantalla completa, con los controles ocultos, un toque solo los muestra (no salta de compás)
+    onTap: () => {
+      if (!fullscreen) return true;
+      if (uiHidden) { showControls(); return false; }
+      showControls(); return true;
+    }
+  });
+  score.follow = prefs.follow !== false;
+  zoomCtl.querySelector('[data-zin]').onclick = () => score.setZoom(score.zoom * 1.35);
+  zoomCtl.querySelector('[data-zout]').onclick = () => score.setZoom(score.zoom / 1.35);
+  zoomCtl.querySelector('[data-follow]').onclick = e => {
+    score.follow = !score.follow; e.currentTarget.classList.toggle('on', score.follow);
+    savePrefs(song.id, { follow: score.follow });
+    toast(score.follow ? 'La partitura seguirá el compás que suena' : 'Seguimiento desactivado');
+    if (score.follow) { score._userScrollAt = 0; score.showBar(barAt(player.currentTime), true); }
+  };
+
+  // ---- Pantalla completa ----
+  let fullscreen = false, uiHidden = false, hideTimer = 0;
+  const fsBtn = zoomCtl.querySelector('[data-fs]');
+  const HIDE_AFTER = 2000;
+  function scheduleHide() {
+    clearTimeout(hideTimer);
+    if (fullscreen) hideTimer = setTimeout(() => {
+      if (document.querySelector('.sheet') || el.querySelector('.player .seek:active')) return scheduleHide();
+      uiHidden = true; el.classList.add('ui-hidden');
+    }, HIDE_AFTER);
+  }
+  function showControls() {
+    uiHidden = false; el.classList.remove('ui-hidden');
+    scheduleHide();
+  }
+  function setFullscreen(on) {
+    fullscreen = on;
+    el.classList.toggle('fs', on);
+    fsBtn.innerHTML = on ? ICON.fsExit : ICON.fs;
+    fsBtn.classList.toggle('on', on);
+    fsBtn.setAttribute('aria-label', on ? 'Salir de pantalla completa' : 'Pantalla completa');
+    if (on) {
+      // Pantalla completa del sistema donde exista (Android, iPad, escritorio); en iPhone basta con ocultar los controles
+      try { const r = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen; r && r.call(document.documentElement).catch?.(() => {}); } catch (_) {}
+      showControls();
+    } else {
+      clearTimeout(hideTimer); uiHidden = false; el.classList.remove('ui-hidden');
+      try { if (document.fullscreenElement) document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch (_) {}
+    }
+  }
+  fsBtn.onclick = () => setFullscreen(!fullscreen);
+  const onFsChange = () => { if (!document.fullscreenElement && !document.webkitFullscreenElement && fullscreen) setFullscreen(false); };
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+  // Cualquier toque sobre los controles reinicia la cuenta de 2 segundos
+  el.addEventListener('pointerdown', e => { if (fullscreen && !uiHidden && e.target.closest('.topbar, .player, .zoom-ctl')) scheduleHide(); }, true);
+  el.addEventListener('input', () => { if (fullscreen) scheduleHide(); }, true);
+
+  // ---- Mezclador ----
+  const mixer = q('.mixer');
+  const renderMixer = () => {
+    mixer.innerHTML = VOICES.map(v => {
+      const pv = player.voice(v.id);
+      const cls = !pv || !pv.ok ? 'missing' : (pv.solo ? 'solo' : '') + (pv.mute || (player.parts.some(x => x.solo) && !pv.solo) ? ' muted' : '');
+      return `<div class="voice ${cls}" data-v="${v.id}">
+        <button class="vname" data-toggle style="color:var(--${v.id})"><span class="sw" style="background:var(--${v.id})"></span>${v.id}</button>
+        <div class="vlabel">${v.name}</div>
+        <input type="range" min="0" max="100" value="${Math.round((pv?.vol ?? 0.9) * 100)}" aria-label="Volumen ${v.name}">
+        <div class="vrow">
+          <button data-mute class="${pv?.mute ? 'on-mute' : ''}" aria-label="Silenciar ${v.name}">M</button>
+          <button data-solo class="${pv?.solo ? 'on-solo' : ''}" aria-label="Solo ${v.name}">S</button>
+        </div></div>`;
+    }).join('');
+    mixer.querySelectorAll('.voice').forEach(box => {
+      const id = box.dataset.v;
+      box.querySelector('[data-toggle]').onclick = () => { player.toggleMute(id); renderMixer(); };
+      box.querySelector('[data-mute]').onclick = () => { player.toggleMute(id); renderMixer(); };
+      box.querySelector('[data-solo]').onclick = () => { player.toggleSolo(id); renderMixer(); };
+      box.querySelector('input').oninput = e => player.setVolume(id, e.target.value / 100);
+    });
+  };
+
+  // ---- Compases ----
+  const barCount = () => barTimes ? barTimes.length - 1 : 0;
+  function barAt(t) {
+    if (!barTimes) return -1;
+    let lo = 0, hi = barTimes.length - 2;
+    if (t < barTimes[0]) return 0;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (barTimes[mid] <= t + 0.02) lo = mid; else hi = mid - 1; }
+    return lo;
+  }
+
+  // ---- UI de progreso ----
+  const seek = q('.seek'), timeEl = q('.time'), barEl = q('.barno'), playBtn = q('[data-play]');
+  let seeking = false;
+  function updateUI() {
+    const t = player.currentTime, d = player.duration || 0;
+    if (!seeking) seek.value = d ? Math.round(t / d * 1000) : 0;
+    timeEl.textContent = `${fmt(t)} / ${fmt(d)}`;
+    if (barTimes) {
+      const b = barAt(t);
+      barEl.textContent = `Comp. ${b + 1}/${barCount()}`;
+      score.showBar(b, score.follow && player.playing);
+    } else barEl.textContent = fmt(t);
+  }
+  player.addEventListener('time', updateUI);
+  player.addEventListener('state', () => {
+    playBtn.innerHTML = player.playing ? ICON.pause : ICON.play;
+    playBtn.setAttribute('aria-label', player.playing ? 'Pausa' : 'Reproducir');
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = player.playing ? 'playing' : 'paused';
+  });
+  seek.addEventListener('input', () => { seeking = true; const t = seek.value / 1000 * (player.duration || 0); timeEl.textContent = `${fmt(t)} / ${fmt(player.duration)}`; if (barTimes) barEl.textContent = `Comp. ${barAt(t) + 1}/${barCount()}`; });
+  seek.addEventListener('change', () => { seeking = false; player.seek(seek.value / 1000 * (player.duration || 0)); score._userScrollAt = 0; score.showBar(barAt(player.currentTime), true); });
+  playBtn.onclick = () => player.toggle();
+
+  const step = dir => {
+    const t = player.currentTime;
+    if (barTimes) {
+      let b = barAt(t);
+      if (dir < 0 && t - barTimes[b] > 0.8 * player.rate) { /* volver al inicio del compás actual */ }
+      else b = Math.max(0, Math.min(barCount() - 1, b + dir));
+      player.seek(barTimes[b] + 0.01);
+      score._userScrollAt = 0; score.showBar(b, true);
+    } else player.seek(t + dir * 5);
+  };
+  q('[data-prev]').onclick = () => step(-1);
+  q('[data-next]').onclick = () => step(1);
+
+  // ---- Velocidad ----
+  const rateBtn = q('[data-rate]');
+  const setRate = r => { player.setRate(r); rateBtn.textContent = (r === 1 ? '1' : String(r).replace('.', ',')) + '×'; savePrefs(song.id, { rate: r }); };
+  rateBtn.onclick = () => {
+    const c = h(`<div><h3>Velocidad</h3><p>Más lento para aprender las notas; el tono no cambia.</p>
+      <div class="rates">${RATES.map(r => `<button data-r="${r}" class="${r === player.rate ? 'sel' : ''}">${String(r).replace('.', ',')}×</button>`).join('')}</div></div>`);
+    c.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { setRate(+b.dataset.r); closeSheet(); });
+    openSheet(c);
+  };
+
+  // ---- Bucle A-B ----
+  const loopBtn = q('[data-loop]');
+  const loopLabel = loopBtn.querySelector('small');
+  const clearLoop = () => { loopState = 0; loopA = null; player.setLoop(null); score.setLoopBars(null); loopBtn.classList.remove('on'); loopLabel.textContent = 'Bucle'; };
+  loopBtn.onclick = () => {
+    const t = player.currentTime;
+    if (loopState === 0) {
+      loopA = barTimes ? barAt(t) : t; loopState = 1;
+      loopBtn.classList.add('on'); loopLabel.textContent = 'Fin?';
+      toast(barTimes ? `Inicio del bucle: compás ${loopA + 1}. Toca otra vez en el compás final.` : `Inicio del bucle: ${fmt(t)}. Toca otra vez para marcar el final.`, 3200);
+    } else if (loopState === 1) {
+      let start, end, label;
+      if (barTimes) {
+        let a = loopA, b = barAt(t); if (b < a) [a, b] = [b, a];
+        start = barTimes[a]; end = barTimes[b + 1] ?? player.duration; label = `${a + 1}–${b + 1}`;
+        score.setLoopBars(a, b);
+      } else { start = Math.min(loopA, t); end = Math.max(loopA, t); if (end - start < 1) end = start + 4; label = `${fmt(start)}`; }
+      player.setLoop(start, end); loopState = 2; loopLabel.textContent = label;
+      toast(barTimes ? `Repitiendo compases ${label}` : 'Bucle activado');
+      if (!player.playing) { player.seek(start); player.play(); }
+    } else { clearLoop(); toast('Bucle desactivado'); }
+  };
+
+  // ---- Notas iniciales ----
+  q('[data-notes]').onclick = () => {
+    const notes = song.startNotes || {};
+    const has = VOICES.filter(v => notes[v.id]);
+    if (!has.length) { toast('Este canto no tiene notas iniciales definidas. Puedes agregarlas al editarlo.'); return; }
+    const c = h(`<div><h3>Notas iniciales</h3><p>Toca una voz para escuchar su primera nota.</p>
+      <div class="notes-grid">${VOICES.map(v => `<button data-n="${v.id}" ${notes[v.id] ? '' : 'disabled style="opacity:.3"'}><b style="color:var(--${v.id})">${v.id}</b><span>${esc(noteLabel(notes[v.id]) || '—')}</span></button>`).join('')}</div>
+      <button class="wide-btn" data-all>Escuchar acorde (de grave a agudo)</button></div>`);
+    c.querySelectorAll('[data-n]').forEach(b => b.onclick = () => player.tone(notes[b.dataset.n]));
+    c.querySelector('[data-all]').onclick = () => {
+      ['B', 'T', 'A', 'S'].filter(v => notes[v]).forEach((v, i) => player.tone(notes[v], 3.2 - i * 0.45, i * 0.45));
+    };
+    openSheet(c);
+  };
+
+  // ---- Mi voz ----
+  q('[data-focus]').onclick = () => {
+    const c = h(`<div><h3>¿Qué voz cantas?</h3><p>Tu voz queda al frente y las demás suenan suaves de fondo.</p>
+      ${VOICES.map(v => `<button class="opt" data-f="${v.id}" ${player.voice(v.id)?.ok ? '' : 'disabled style="opacity:.35"'}><span class="dot" style="background:var(--${v.id})">${v.id}</span>${v.name}</button>`).join('')}
+      <button class="opt" data-f="-">Todas iguales (restablecer)</button></div>`);
+    c.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+      const f = b.dataset.f;
+      if (f === '-') player.resetMix(); else player.focus(f);
+      savePrefs(song.id, { focus: f });
+      renderMixer(); closeSheet();
+    });
+    openSheet(c);
+  };
+
+  // ---- Ocultar / mostrar mezclador ----
+  const playerEl = q('.player');
+  const collapseBtn = q('[data-collapse]');
+  const syncCollapse = () => {
+    const col = playerEl.classList.contains('collapsed');
+    let mini = q('.mini-expand');
+    if (col && !mini) {
+      mini = h(`<button class="chip mini-expand" style="margin-top:4px;width:100%">${ICON.chev.replace('M6 9l6 6 6-6', 'M6 15l6-6 6 6')}Mostrar voces</button>`);
+      mini.onclick = () => { playerEl.classList.remove('collapsed'); savePrefs(song.id, { collapsed: false }); syncCollapse(); };
+      playerEl.append(mini);
+    } else if (!col && mini) mini.remove();
+  };
+  collapseBtn.onclick = () => { playerEl.classList.add('collapsed'); savePrefs(song.id, { collapsed: true }); syncCollapse(); };
+  syncCollapse();
+
+  // ---- Menú ----
+  q('[data-back]').onclick = () => history.length > 1 ? history.back() : go('/');
+  q('[data-menu]').onclick = () => {
+    const vs = song.versions || [];
+    const c = h(`<div><h3>${esc(song.title)}</h3>
+      ${vs.length > 1 ? `<div class="section-label" style="margin:4px 4px 4px">Audios</div>${vs.map((v, i) => `<button class="opt ${i === version ? 'sel' : ''}" data-ver="${i}"><div>${esc(v.name)}${v.note ? `<small>${esc(v.note)}</small>` : ''}</div></button>`).join('')}` : ''}
+      <div class="section-label" style="margin:12px 4px 4px">Opciones</div>
+      <button class="opt" data-info>Información del canto</button>
+      <button class="opt" data-reset>Restablecer volúmenes</button>
+      ${song.source === 'user' ? `<button class="opt" data-edit>Editar canto y archivos</button><button class="opt danger" data-del>Eliminar canto</button>` : ''}
+    </div>`);
+    c.querySelectorAll('[data-ver]').forEach(b => b.onclick = async () => { closeSheet(); version = +b.dataset.ver; savePrefs(song.id, { version }); await loadVersion(true); });
+    c.querySelector('[data-info]').onclick = () => {
+      openSheet(h(`<div><h3>${esc(song.title)}</h3><p><b>${esc(song.composer || '')}</b></p><p>${esc(song.info || 'Sin información adicional.')}</p>
+        ${barTimes ? `<p>${barCount()} compases · toca un compás en la partitura para saltar a él.</p>` : '<p>Este canto no tiene mapa de compases: la partitura no se resalta automáticamente.</p>'}</div>`));
+    };
+    c.querySelector('[data-reset]').onclick = () => { player.resetMix(); savePrefs(song.id, { focus: '-' }); renderMixer(); closeSheet(); };
+    const ed = c.querySelector('[data-edit]'); if (ed) ed.onclick = () => go('/edit/' + encodeURIComponent(song.id));
+    const del = c.querySelector('[data-del]'); if (del) del.onclick = async () => {
+      closeSheet();
+      if (await confirmSheet('¿Eliminar este canto?', 'Se borrarán la partitura y los audios guardados en este teléfono. No se puede deshacer.', 'Eliminar', true)) {
+        await deleteUserSong(song); toast('Canto eliminado'); go('/');
+      }
+    };
+    openSheet(c);
+  };
+
+  // ---- Carga de audio ----
+  async function loadVersion(keepTime) {
+    const t = keepTime ? player.currentTime : 0;
+    const wasPlaying = player.playing;
+    const v = (song.versions || [])[version] || { tracks: {} };
+    barTimes = Array.isArray(v.barTimes) && v.barTimes.length > 1 ? v.barTimes : null;
+    clearLoop();
+    const tracks = [];
+    for (const vv of [...VOICES, { id: 'ALL' }]) {
+      const url = await resolveUrl(song, v.tracks?.[vv.id]);
+      if (url) tracks.push({ id: vv.id, url });
+    }
+    if (!tracks.length) toast('Este canto no tiene audios todavía');
+    await player.load(tracks);
+    const failed = player.voices.filter(x => !x.ok).map(x => x.id);
+    if (failed.length) toast(`No se pudo abrir el audio de: ${failed.join(', ')}`);
+    if (prefs.focus && prefs.focus !== '-') player.focus(prefs.focus);
+    setRate(prefs.rate || 1);
+    renderMixer();
+    if (t) player.seek(t);
+    updateUI();
+    if (wasPlaying) player.play();
+  }
+
+  // Media Session (pantalla de bloqueo / auriculares)
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: song.title, artist: song.composer || '', album: 'Cantorum' });
+      navigator.mediaSession.setActionHandler('play', () => player.play());
+      navigator.mediaSession.setActionHandler('pause', () => player.pause());
+      navigator.mediaSession.setActionHandler('seekbackward', () => player.seek(player.currentTime - 5));
+      navigator.mediaSession.setActionHandler('seekforward', () => player.seek(player.currentTime + 5));
+    } catch (_) {}
+  }
+  const onKey = e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); player.toggle(); }
+    else if (e.code === 'ArrowLeft') step(-1);
+    else if (e.code === 'ArrowRight') step(1);
+    else if (e.code === 'KeyF') setFullscreen(!fullscreen);
+    else if (e.code === 'Escape' && fullscreen) setFullscreen(false);
+  };
+  document.addEventListener('keydown', onKey);
+  const onHide = () => { if (document.hidden) savePrefs(song.id, { time: player.currentTime }); };
+  document.addEventListener('visibilitychange', onHide);
+
+  cleanup = () => {
+    savePrefs(song.id, { time: player.currentTime });
+    player.unload(); score.destroy(); revokeUrls();
+    document.removeEventListener('keydown', onKey);
+    document.removeEventListener('visibilitychange', onHide);
+    document.removeEventListener('fullscreenchange', onFsChange);
+    document.removeEventListener('webkitfullscreenchange', onFsChange);
+    clearTimeout(hideTimer);
+    if (fullscreen) setFullscreen(false);
+  };
+
+  // Cargar partitura y audios en paralelo
+  const scorePromise = (async () => {
+    try {
+      const data = await loadScoreData(song);
+      if (!data) throw new Error('sin partitura');
+      scroller.querySelector('.score-loading')?.remove();
+      await score.load(data);
+      score.setSystems(song.systems);
+      updateUI();
+    } catch (e) {
+      console.error(e);
+      const l = scroller.querySelector('.score-loading'); if (l) l.textContent = 'No se pudo abrir la partitura PDF.';
+    }
+  })();
+  await loadVersion(false);
+  if (prefs.time && prefs.time < (player.duration || 0) - 2) { player.seek(prefs.time); updateUI(); }
+  await scorePromise;
+  score._userScrollAt = 0;
+  if (barTimes) score.showBar(barAt(player.currentTime), true);
+}
+
+// ---------- preferencias por canto (localStorage) ----------
+function loadPrefs(id) { try { return JSON.parse(localStorage.getItem('prefs:' + id)) || {}; } catch (_) { return {}; } }
+function savePrefs(id, patch) { try { localStorage.setItem('prefs:' + id, JSON.stringify({ ...loadPrefs(id), ...patch })); } catch (_) {} }
+
+async function deleteUserSong(song) {
+  const keys = [song.score, ...(song.versions || []).flatMap(v => Object.values(v.tracks || {}))].filter(Boolean);
+  await Promise.all(keys.map(k => db.deleteFile(k).catch(() => {})));
+  await db.deleteSong(song.id);
+  try { localStorage.removeItem('prefs:' + song.id); } catch (_) {}
+}
+
+// ================= AGREGAR / EDITAR =================
+async function isPdf(file) {
+  if (!file) return false;
+  const byName = /\.pdf$/i.test(file.name);
+  const byType = file.type === 'application/pdf';
+  if (!byName && !byType) return false;
+  const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+  const s = String.fromCharCode(...head);
+  return s.includes('%PDF-');
+}
+const isAudio = f => f && (/^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|aif|aiff|caf|ogg|oga|opus|flac)$/i.test(f.name));
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+
+async function showForm(id) {
+  const existing = id ? await db.getSong(id) : null;
+  if (id && !existing) { toast('Solo se pueden editar los cantos que agregaste'); return go('/'); }
+  const v0 = existing?.versions?.[0]?.tracks || {};
+  const info = {};
+  if (existing) {
+    info.score = await db.getFileInfo(existing.score);
+    for (const v of [...VOICES, { id: 'ALL' }]) if (v0[v.id]) info[v.id] = await db.getFileInfo(v0[v.id]);
+  }
+  const picked = {};   // archivos nuevos elegidos
+  const removed = {};  // audios existentes que se quitan
+
+  const el = h(`<div class="screen">
+    <div class="topbar">
+      <button class="icon-btn" data-back aria-label="Volver">${ICON.back}</button>
+      <h1>${existing ? 'Editar canto' : 'Agregar canto'}</h1>
+      <span class="icon-btn"></span>
+    </div>
+    <form class="form" novalidate>
+      <div class="field"><label>Título *</label><input type="text" name="title" required maxlength="120" placeholder="p. ej. Ave Maria" value="${esc(existing?.title || '')}"></div>
+      <div class="field"><label>Compositor</label><input type="text" name="composer" maxlength="120" placeholder="p. ej. Tomás Luis de Victoria" value="${esc(existing?.composer || '')}"></div>
+      <div class="field"><label>Partitura (solo PDF) *</label>
+        <div class="file-pick" data-slot="score"><div class="fi" style="background:var(--gold)">PDF</div>
+          <div class="fn"><b>Elegir partitura</b><span>Archivo .pdf</span></div>
+          <input type="file" accept="application/pdf,.pdf"></div></div>
+      <div class="field"><label>Audios por voz</label>
+        ${VOICES.map(v => `<div class="file-pick" data-slot="${v.id}" style="margin-bottom:8px"><div class="fi" style="background:var(--${v.id})">${v.id}</div>
+          <div class="fn"><b>${v.name}</b><span>Toca para elegir un audio</span></div>
+          <input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac"><button type="button" class="clear" hidden>Quitar</button></div>`).join('')}
+        <div class="file-pick" data-slot="ALL" style="margin-bottom:8px"><div class="fi" style="background:var(--gold);font-size:10px">SATB</div>
+          <div class="fn"><b>Todas las voces (opcional)</b><span>Toca para elegir un audio</span></div>
+          <input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac"><button type="button" class="clear" hidden>Quitar</button></div>
+        <p class="hint">MP3, M4A, WAV… Usa archivos con la misma duración y el mismo punto de inicio para que las voces suenen juntas. Si agregas la mezcla de todas las voces, sonará cuando las cuatro estén activas.</p></div>
+      <div class="field"><label>Nota inicial de cada voz (opcional)</label>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+          ${VOICES.map(v => `<input type="text" name="note${v.id}" placeholder="${v.id}: ${{ S: 'G4', A: 'D4', T: 'B3', B: 'G2' }[v.id]}" value="${esc(existing?.startNotes?.[v.id] || '')}" maxlength="4" autocapitalize="characters" style="text-align:center">`).join('')}
+        </div><p class="hint">Notación inglesa con octava: C4 = Do central, B3 = Si, F#4, Bb3.</p></div>
+      <div class="field"><label>Notas</label><textarea name="info" rows="3" placeholder="Texto, traducción, indicaciones del director…">${esc(existing?.info || '')}</textarea></div>
+      <div class="error"></div>
+      <button class="primary" type="submit">${existing ? 'Guardar cambios' : 'Guardar canto'}</button>
+    </form>
+  </div>`);
+  $app.replaceChildren(el);
+  el.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : go('/');
+  const err = el.querySelector('.error');
+
+  const paint = slot => {
+    const box = el.querySelector(`[data-slot="${slot}"]`);
+    const f = picked[slot];
+    const old = !removed[slot] && info[slot];
+    const span = box.querySelector('.fn span');
+    box.classList.toggle('has', !!(f || old));
+    span.textContent = f ? `${f.name} · ${kb(f.size)}` : old ? `${old.name} · ${kb(old.size)} (guardado)` : (slot === 'score' ? 'Archivo .pdf' : 'Toca para elegir un audio');
+    const clr = box.querySelector('.clear'); if (clr) clr.hidden = !(f || old);
+  };
+  el.querySelectorAll('.file-pick').forEach(box => {
+    const slot = box.dataset.slot;
+    const input = box.querySelector('input[type=file]');
+    input.onchange = async () => {
+      const f = input.files[0]; err.textContent = '';
+      if (!f) return;
+      if (slot === 'score') {
+        if (!(await isPdf(f))) { err.textContent = 'La partitura debe ser un archivo PDF.'; input.value = ''; return; }
+      } else if (!isAudio(f)) { err.textContent = `“${f.name}” no parece un archivo de audio.`; input.value = ''; return; }
+      picked[slot] = f; delete removed[slot]; paint(slot);
+    };
+    const clr = box.querySelector('.clear');
+    if (clr) clr.onclick = e => { e.preventDefault(); e.stopPropagation(); delete picked[slot]; if (info[slot]) removed[slot] = true; input.value = ''; paint(slot); };
+    paint(slot);
+  });
+
+  el.querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const title = fd.get('title').trim();
+    if (!title) { err.textContent = 'Escribe el título del canto.'; return; }
+    if (!picked.score && !existing) { err.textContent = 'Elige la partitura en PDF.'; return; }
+    const notes = {};
+    for (const v of VOICES) {
+      const n = (fd.get('note' + v.id) || '').trim().replace(/^([a-g])/, c => c.toUpperCase());
+      if (n) {
+        if (!/^[A-G][#b]?\d$/.test(n)) { err.textContent = `Nota inicial de ${v.name} no válida (ejemplo: F#4).`; return; }
+        notes[v.id] = n;
+      }
+    }
+    const btn = e.target.querySelector('.primary');
+    btn.disabled = true; btn.textContent = 'Guardando…';
+    try {
+      const sid = existing?.id || 'u-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const tracks = { ...(existing?.versions?.[0]?.tracks || {}) };
+      if (picked.score) await db.saveFile(`${sid}/score`, picked.score);
+      for (const v of [...VOICES, { id: 'ALL' }]) {
+        const key = `${sid}/${v.id}`;
+        if (picked[v.id]) { await db.saveFile(key, picked[v.id]); tracks[v.id] = key; }
+        else if (removed[v.id]) { await db.deleteFile(key).catch(() => {}); delete tracks[v.id]; }
+      }
+      await db.saveSong({
+        id: sid, title, composer: fd.get('composer').trim(), info: fd.get('info').trim(),
+        score: `${sid}/score`, startNotes: notes,
+        versions: [{ name: 'Audios', tracks }],
+        createdAt: existing?.createdAt || Date.now(), updatedAt: Date.now(),
+      });
+      db.requestPersistence();
+      toast(existing ? 'Cambios guardados' : 'Canto agregado');
+      location.replace('#/song/' + encodeURIComponent(sid));
+    } catch (ex) {
+      console.error(ex);
+      err.textContent = 'No se pudo guardar (¿falta espacio en el teléfono?). ' + (ex?.message || '');
+      btn.disabled = false; btn.textContent = existing ? 'Guardar cambios' : 'Guardar canto';
+    }
+  };
+}
+
+route();

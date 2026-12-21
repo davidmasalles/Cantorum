@@ -1,0 +1,47 @@
+# Compila el APK de prueba de Cantorum en los servidores de GitHub.
+# Se ejecuta al subir cambios o a mano desde la pestaña "Actions" → "APK de Android" → "Run workflow".
+# El APK queda para descargar en la ejecución, en la sección "Artifacts".
+name: APK de Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Copiar la app web al proyecto Android
+        run: npx cap sync android
+
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Renombrar
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Cantorum.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cantorum-apk
+          path: Cantorum.apk

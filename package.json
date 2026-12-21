@@ -1,0 +1,23 @@
+{
+  "name": "cantorum",
+  "version": "1.0.0",
+  "description": "App para practicar polifonía coral SATB: audios por voz sincronizados con la partitura PDF.",
+  "private": true,
+  "scripts": {
+    "serve": "http-server www -p 8080 -c-1",
+    "sync": "cap sync",
+    "ios": "cap sync ios && cap open ios",
+    "android": "cap sync android && cap open android"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/ios": "^7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
+    "http-server": "^14.1.1",
+    "pdfjs-dist": "^4.10.38"
+  }
+}
