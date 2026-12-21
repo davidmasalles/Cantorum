@@ -148,7 +148,7 @@ async function showLibrary() {
       ${b.length ? `<div class="section-label">Repertorio incluido</div>${b.map(card).join('')}` : ''}
       <div class="section-label">Mis cantos</div>
       ${u.length ? u.map(card).join('') : `<div class="empty">${q ? 'Sin resultados.' : 'Aún no has agregado cantos.<br>Toca <b>Agregar canto</b> para subir una partitura en PDF y los audios de cada voz.'}</div>`}
-      <div class="foot">“O magnum mysterium”: edición de James Gibb.<br>Audios y partitura de “Adoremus in aeternum”: ccwatershed.org.</div>`;
+      <div class="foot">“O magnum mysterium”: edición de James Gibb.<br>Audios y partitura de “Adoremus in aeternum”: ccwatershed.org.<br>“Iesu dulcis memoria”: edición de Nancho Álvarez (tomasluisdevictoria.org).</div>`;
     list.querySelectorAll('.song-card').forEach(c => c.onclick = () => go('/song/' + encodeURIComponent(c.dataset.id)));
   };
   input.oninput = render;

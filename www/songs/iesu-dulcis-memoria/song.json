@@ -1,0 +1,109 @@
+{
+ "title": "Iesu dulcis memoria",
+ "composer": "Atrib. Tomás Luis de Victoria (1548–1611)",
+ "voicing": "SATB",
+ "info": "Himno a 4 voces (Berkeley, Ms. 342). Texto: Iesu dulcis memoria, dans vera cordi gaudia, sed super mel et omnia eius dulcis praesentia («Jesús, dulce recuerdo, que das verdaderos gozos al corazón; pero más dulce que la miel y que todo es su presencia»). Edición: Nancho Álvarez (tomasluisdevictoria.org).",
+ "score": "score.pdf",
+ "startNotes": {
+  "S": "A4",
+  "A": "E4",
+  "T": "C4",
+  "B": "A3"
+ },
+ "systems": [
+  {
+   "page": 1,
+   "top": 46.5,
+   "bottom": 227.5,
+   "x": [
+    118.8,
+    213.8,
+    271.8,
+    343.2,
+    422.2,
+    492.8,
+    566.2
+   ]
+  },
+  {
+   "page": 1,
+   "top": 241.0,
+   "bottom": 427.0,
+   "x": [
+    28.2,
+    130.8,
+    216.2,
+    298.2,
+    388.2,
+    459.5,
+    566.2
+   ]
+  },
+  {
+   "page": 1,
+   "top": 440.5,
+   "bottom": 621.5,
+   "x": [
+    28.2,
+    140.8,
+    245.8,
+    354.8,
+    469.5,
+    566.2
+   ]
+  },
+  {
+   "page": 1,
+   "top": 635.5,
+   "bottom": 816.5,
+   "x": [
+    28.2,
+    127.8,
+    214.2,
+    300.0,
+    386.8,
+    479.8,
+    564.8
+   ]
+  }
+ ],
+ "versions": [
+  {
+   "name": "Grabación",
+   "tracks": {
+    "S": "soprano.mp3",
+    "A": "alto.mp3",
+    "T": "tenor.mp3",
+    "B": "bass.mp3",
+    "ALL": "tutti.mp3"
+   },
+   "barTimes": [
+    0.8,
+    4.89,
+    8.63,
+    12.4,
+    16.24,
+    20.18,
+    24.03,
+    27.64,
+    31.75,
+    35.35,
+    39.28,
+    43.5,
+    47.06,
+    50.54,
+    54.17,
+    57.71,
+    61.4,
+    64.8,
+    68.35,
+    71.96,
+    76.04,
+    80.13,
+    83.51,
+    90.5
+   ],
+   "note": "Con todas las voces activas suena la grabación completa; al silenciar o destacar una voz se usan las pistas individuales."
+  }
+ ]
+}
