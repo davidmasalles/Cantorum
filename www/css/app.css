@@ -107,6 +107,22 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .seg input:checked + span { background: var(--gold); color: #1b150e; border-color: var(--gold); }
 @media (min-width: 700px) { .sections { grid-template-columns: repeat(3, minmax(0, 1fr)); } .section-card { height: 360px; } }
 
+/* ---------- Kyriale: grupos y tarjetas compactas ---------- */
+.group-head { margin: 22px 4px 8px; }
+.group-head .gh-t { font: 600 17px/1.2 var(--serif); color: var(--gold); }
+.group-head .gh-s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.group-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.song-card.chant { margin: 0; padding: 12px; gap: 8px; flex-direction: column; align-items: flex-start; min-height: 74px; }
+.song-card.chant .t { font-size: 16px; }
+.song-card.chant .badge { margin-left: 0; }
+@media (min-width: 700px) { .group-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------- Canto gregoriano: una sola voz ---------- */
+.chant-mode .mixer, .chant-mode .player-tools, .chant-mode .mini-expand { display: none !important; }
+.chant-mode .score-wrap { background: #f7f3ea; }
+.chant-mode .page { box-shadow: none; margin-bottom: 4px; border-radius: 0; }
+.no-audio .player { display: none; }
+
 /* ---------- Pantalla de canto ---------- */
 .score-area { flex: 1; position: relative; min-height: 0; }
 .score-wrap { position: absolute; inset: 0; overflow: auto; -webkit-overflow-scrolling: touch; background: #0d0b0a; touch-action: pan-x pan-y; }

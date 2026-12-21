@@ -63,7 +63,9 @@ Para verla como en un teléfono, usa el modo “dispositivo” de Chrome o Safar
 | `missa` | Missa brevis | Misas polifónicas |
 | `motecta` | Motecta sacra | Motetes polifónicos (valor por defecto) |
 
-Las imágenes de cada sección están en `www/img/`. Se cambian reemplazando el archivo (mismo nombre).
+Las imágenes de cada sección están en `www/img/`.
+
+**Kyriale Romanum** (`www/songs/kyriale/`): 81 piezas en un solo `catalog.json` (Asperges me, Vidi aquam, Misas I–XVIII, Credos I–VI y el libro de acompañamiento). Se generó con `tools/kyriale/build_kyriale.py`: audio mono a 64 kbps y partituras recortadas al área de la música con `tools/kyriale/recortar.py` (las páginas de dos columnas se dividen en dos). En la app, los cantos de una sola voz (`"kind": "chant"`) se muestran sin mezclador de voces. Se cambian reemplazando el archivo (mismo nombre).
 
 ## Agregar un canto al repertorio incluido
 

@@ -58,15 +58,30 @@ const ICON = {
 const objectUrls = new Set();
 async function loadBundled() {
   try {
-    const ids = await (await fetch('songs/index.json')).json();
-    const songs = await Promise.all(ids.map(async id => {
-      const s = await (await fetch(`songs/${id}/song.json`)).json();
-      return { ...s, id, source: 'bundled' };
+    const entries = await (await fetch('songs/index.json')).json();
+    const lists = await Promise.all(entries.map(async e => {
+      try {
+        if (typeof e === 'string') {          // un canto: songs/<id>/song.json
+          const s = await (await fetch(`songs/${e}/song.json`)).json();
+          return [{ ...s, id: e, source: 'bundled' }];
+        }
+        if (e && e.catalog) {                 // muchos cantos: songs/<catálogo>/catalog.json
+          const c = await (await fetch(`songs/${e.catalog}/catalog.json`)).json();
+          return (c.songs || []).map(s => ({ base: e.catalog + '/', ...s, source: 'bundled' }));
+        }
+      } catch (err) { console.warn('No se pudo cargar', e, err); }
+      return [];
     }));
-    return songs;
+    return lists.flat();
   } catch (e) { console.warn('No se pudieron cargar los cantos incluidos', e); return []; }
 }
+let songsCache = null;
 async function loadAllSongs() {
+  if (!songsCache) songsCache = loadAllSongsFresh();
+  const r = await songsCache; songsCache = null;   // se recarga en cada pantalla (por los cantos propios)
+  return r;
+}
+async function loadAllSongsFresh() {
   const [bundled, user] = await Promise.all([loadBundled(), db.listSongs().catch(() => [])]);
   user.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   return { bundled, user: user.map(s => ({ ...s, source: 'user' })) };
@@ -77,13 +92,13 @@ async function findSong(id) {
 }
 async function resolveUrl(song, ref) {
   if (!ref) return null;
-  if (song.source === 'bundled') return `songs/${song.id}/${ref}`;
+  if (song.source === 'bundled') return `songs/${song.base || song.id + '/'}${ref}`;
   const blob = await db.getFileBlob(ref);
   if (!blob) return null;
   const url = URL.createObjectURL(blob); objectUrls.add(url); return url;
 }
 async function loadScoreData(song) {
-  if (song.source === 'bundled') return new Uint8Array(await (await fetch(`songs/${song.id}/${song.score}`)).arrayBuffer());
+  if (song.source === 'bundled') return new Uint8Array(await (await fetch(`songs/${song.base || song.id + '/'}${song.score}`)).arrayBuffer());
   const blob = await db.getFileBlob(song.score);
   return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
 }
@@ -179,7 +194,16 @@ async function showSection(secId) {
   const bundled = all.bundled.filter(s => sectionOf(s) === sec.id);
   const user = all.user.filter(s => sectionOf(s) === sec.id);
 
+  const isChant = s => s.kind === 'chant';
+  const chantCard = s => {
+    const has = s.versions && s.versions[0] && Object.keys(s.versions[0].tracks || {}).length;
+    return `<button class="song-card chant" data-id="${esc(s.id)}">
+      <div class="meta"><div class="t">${esc(s.title)}</div></div>
+      <span class="badge">${has ? '♪ Audio' : 'Solo partitura'}</span>
+    </button>`;
+  };
   const card = s => {
+    if (isChant(s)) return chantCard(s);
     const v = (s.versions && s.versions[0] && s.versions[0].tracks) || {};
     const dots = VOICES.map(x => `<span class="dot ${v[x.id] ? '' : 'off'}" style="background:var(--${x.id})">${x.id}</span>`).join('');
     const initial = (s.title || '?').trim()[0]?.toUpperCase() || '♪';
@@ -191,11 +215,22 @@ async function showSection(secId) {
   };
   const render = () => {
     const q = input.value.trim().toLowerCase();
-    const f = s => !q || `${s.title} ${s.composer}`.toLowerCase().includes(q);
+    const f = s => !q || `${s.title} ${s.composer} ${s.group || ''} ${s.groupSub || ''}`.toLowerCase().includes(q);
     const b = bundled.filter(f), u = user.filter(f);
     if (!bundled.length && !user.length) { list.innerHTML = `<div class="empty">${esc(sec.empty)}</div>`; return; }
+    // Repertorio agrupado (p. ej. por misa del Kyriale) o en una sola lista
+    let rep = '';
+    if (b.some(s => s.group)) {
+      const groups = new Map();
+      [...b].sort((x, y) => (x.groupOrder ?? 99) - (y.groupOrder ?? 99) || (x.order ?? 0) - (y.order ?? 0))
+        .forEach(s => { const k = s.group || 'Otros'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); });
+      groups.forEach((items, name) => {
+        rep += `<div class="group-head"><div class="gh-t">${esc(name)}</div>${items[0].groupSub ? `<div class="gh-s">${esc(items[0].groupSub)}</div>` : ''}</div>
+          <div class="group-grid">${items.map(card).join('')}</div>`;
+      });
+    } else if (b.length) rep = `<div class="section-label">Repertorio</div>${b.map(card).join('')}`;
     list.innerHTML = `
-      ${b.length ? `<div class="section-label">Repertorio</div>${b.map(card).join('')}` : ''}
+      ${rep}
       ${u.length ? `<div class="section-label">Mis cantos</div>${u.map(card).join('')}` : ''}
       ${!b.length && !u.length ? '<div class="empty">Sin resultados.</div>' : ''}`;
     list.querySelectorAll('.song-card').forEach(c => c.onclick = () => go('/song/' + encodeURIComponent(c.dataset.id)));
@@ -209,10 +244,13 @@ async function showSong(id) {
   const song = await findSong(id);
   if (!song) { toast('No se encontró el canto'); return go('/'); }
   const prefs = loadPrefs(song.id);
-  const el = h(`<div class="screen">
+  const tracks0 = (song.versions && song.versions[0] && song.versions[0].tracks) || {};
+  const chant = song.kind === 'chant' || (Object.keys(tracks0).length > 0 && VOICES.every(v => !tracks0[v.id]));
+  const noAudio = Object.keys(tracks0).length === 0 && song.source === 'bundled';
+  const el = h(`<div class="screen ${chant ? 'chant-mode' : ''} ${noAudio ? 'no-audio' : ''}">
     <div class="topbar">
       <button class="icon-btn" data-back aria-label="Volver">${ICON.back}</button>
-      <h1>${esc(song.title)}<span class="sub">${esc(song.composer || '')}</span></h1>
+      <h1>${esc(song.title)}<span class="sub">${esc(song.group || song.composer || '')}</span></h1>
       <button class="icon-btn" data-menu aria-label="Más opciones">${ICON.more}</button>
     </div>
     <div class="score-area"><div class="score-wrap"><div class="score-loading">Cargando partitura…</div></div></div>
@@ -463,6 +501,12 @@ async function showSong(id) {
 
   // ---- Menú ----
   q('[data-back]').onclick = () => go('/s/' + sectionOf(song));
+  if (chant) {
+    // Canto gregoriano: sin mezclador ni herramientas de voces; saltos de 5 s
+    q('[data-prev]').setAttribute('aria-label', 'Atrás 5 segundos');
+    q('[data-next]').setAttribute('aria-label', 'Adelante 5 segundos');
+    zoomCtl.querySelector('[data-follow]').remove();
+  }
   q('[data-menu]').onclick = () => {
     const vs = song.versions || [];
     const c = h(`<div><h3>${esc(song.title)}</h3>

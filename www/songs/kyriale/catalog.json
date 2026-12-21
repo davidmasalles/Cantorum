@@ -1,0 +1,1703 @@
+{
+ "songs": [
+  {
+   "id": "kyr-aspersion-asperges-me",
+   "title": "Asperges me",
+   "composer": "Aspersión",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Aspersión",
+   "groupSub": "Antes de la Misa mayor del domingo",
+   "groupOrder": 0,
+   "order": 1,
+   "score": "aspersion/asperges-me.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "aspersion/asperges-me.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-aspersion-vidi-aquam-tiempo-pascual",
+   "title": "Vidi aquam (Tiempo pascual)",
+   "composer": "Aspersión",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Aspersión",
+   "groupSub": "Antes de la Misa mayor del domingo",
+   "groupOrder": 0,
+   "order": 2,
+   "score": "aspersion/vidi-aquam-tiempo-pascual.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "aspersion/vidi-aquam-tiempo-pascual.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-i-kyrie-i",
+   "title": "Kyrie I",
+   "composer": "Misa I · Lux et origo",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa I · Lux et origo",
+   "groupSub": "Tiempo pascual",
+   "groupOrder": 1,
+   "order": 0,
+   "score": "misa-i/kyrie-i.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-i/kyrie-i.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-i-gloria-i",
+   "title": "Gloria I",
+   "composer": "Misa I · Lux et origo",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa I · Lux et origo",
+   "groupSub": "Tiempo pascual",
+   "groupOrder": 1,
+   "order": 10,
+   "score": "misa-i/gloria-i.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-i/gloria-i.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-i-sanctus-i",
+   "title": "Sanctus I",
+   "composer": "Misa I · Lux et origo",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa I · Lux et origo",
+   "groupSub": "Tiempo pascual",
+   "groupOrder": 1,
+   "order": 20,
+   "score": "misa-i/sanctus-i.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-i/sanctus-i.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-i-agnus-dei-i",
+   "title": "Agnus Dei I",
+   "composer": "Misa I · Lux et origo",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa I · Lux et origo",
+   "groupSub": "Tiempo pascual",
+   "groupOrder": 1,
+   "order": 30,
+   "score": "misa-i/agnus-dei-i.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-i/agnus-dei-i.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-ii-kyrie-ii",
+   "title": "Kyrie II",
+   "composer": "Misa II · Kyrie fons bonitatis",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa II · Kyrie fons bonitatis",
+   "groupSub": "Fiestas solemnes",
+   "groupOrder": 2,
+   "order": 0,
+   "score": "misa-ii/kyrie-ii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-ii/kyrie-ii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-ii-gloria-ii",
+   "title": "Gloria II",
+   "composer": "Misa II · Kyrie fons bonitatis",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa II · Kyrie fons bonitatis",
+   "groupSub": "Fiestas solemnes",
+   "groupOrder": 2,
+   "order": 10,
+   "score": "misa-ii/gloria-ii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-ii/gloria-ii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-ii-sanctus-ii",
+   "title": "Sanctus II",
+   "composer": "Misa II · Kyrie fons bonitatis",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa II · Kyrie fons bonitatis",
+   "groupSub": "Fiestas solemnes",
+   "groupOrder": 2,
+   "order": 20,
+   "score": "misa-ii/sanctus-ii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-ii/sanctus-ii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-ii-agnus-dei-ii",
+   "title": "Agnus Dei II",
+   "composer": "Misa II · Kyrie fons bonitatis",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa II · Kyrie fons bonitatis",
+   "groupSub": "Fiestas solemnes",
+   "groupOrder": 2,
+   "order": 30,
+   "score": "misa-ii/agnus-dei-ii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-ii/agnus-dei-ii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-iii-kyrie-iii",
+   "title": "Kyrie III",
+   "composer": "Misa III · Kyrie Deus sempiterne",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa III · Kyrie Deus sempiterne",
+   "groupSub": "Fiestas solemnes",
+   "groupOrder": 3,
+   "order": 0,
+   "score": "misa-iii/kyrie-iii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-iii/kyrie-iii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-iii-gloria-iii",
+   "title": "Gloria III",
+   "composer": "Misa III · Kyrie Deus sempiterne",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa III · Kyrie Deus sempiterne",
+   "groupSub": "Fiestas solemnes",
+   "groupOrder": 3,
+   "order": 10,
+   "score": "misa-iii/gloria-iii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-iii/gloria-iii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-iii-sanctus-iii",
+   "title": "Sanctus III",
+   "composer": "Misa III · Kyrie Deus sempiterne",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa III · Kyrie Deus sempiterne",
+   "groupSub": "Fiestas solemnes",
+   "groupOrder": 3,
+   "order": 20,
+   "score": "misa-iii/sanctus-iii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-iii/sanctus-iii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-iii-agnus-dei-iii",
+   "title": "Agnus Dei III",
+   "composer": "Misa III · Kyrie Deus sempiterne",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa III · Kyrie Deus sempiterne",
+   "groupSub": "Fiestas solemnes",
+   "groupOrder": 3,
+   "order": 30,
+   "score": "misa-iii/agnus-dei-iii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-iii/agnus-dei-iii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-iv-kyrie-iv",
+   "title": "Kyrie IV",
+   "composer": "Misa IV · Cunctipotens Genitor Deus",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa IV · Cunctipotens Genitor Deus",
+   "groupSub": "Fiestas de los Apóstoles",
+   "groupOrder": 4,
+   "order": 0,
+   "score": "misa-iv/kyrie-iv.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-iv/kyrie-iv.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-iv-gloria-iv",
+   "title": "Gloria IV",
+   "composer": "Misa IV · Cunctipotens Genitor Deus",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa IV · Cunctipotens Genitor Deus",
+   "groupSub": "Fiestas de los Apóstoles",
+   "groupOrder": 4,
+   "order": 10,
+   "score": "misa-iv/gloria-iv.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-iv/gloria-iv.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-iv-sanctus-iv",
+   "title": "Sanctus IV",
+   "composer": "Misa IV · Cunctipotens Genitor Deus",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa IV · Cunctipotens Genitor Deus",
+   "groupSub": "Fiestas de los Apóstoles",
+   "groupOrder": 4,
+   "order": 20,
+   "score": "misa-iv/sanctus-iv.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-iv/sanctus-iv.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-iv-agnus-dei-iv",
+   "title": "Agnus Dei IV",
+   "composer": "Misa IV · Cunctipotens Genitor Deus",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa IV · Cunctipotens Genitor Deus",
+   "groupSub": "Fiestas de los Apóstoles",
+   "groupOrder": 4,
+   "order": 30,
+   "score": "misa-iv/agnus-dei-iv.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-iv/agnus-dei-iv.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-v-kyrie-v",
+   "title": "Kyrie V",
+   "composer": "Misa V · Kyrie magnae Deus potentiae",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa V · Kyrie magnae Deus potentiae",
+   "groupSub": "Fiestas solemnes",
+   "groupOrder": 5,
+   "order": 0,
+   "score": "misa-v/kyrie-v.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-v/kyrie-v.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-v-gloria-v",
+   "title": "Gloria V",
+   "composer": "Misa V · Kyrie magnae Deus potentiae",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa V · Kyrie magnae Deus potentiae",
+   "groupSub": "Fiestas solemnes",
+   "groupOrder": 5,
+   "order": 10,
+   "score": "misa-v/gloria-v.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-v/gloria-v.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-v-sanctus-v",
+   "title": "Sanctus V",
+   "composer": "Misa V · Kyrie magnae Deus potentiae",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa V · Kyrie magnae Deus potentiae",
+   "groupSub": "Fiestas solemnes",
+   "groupOrder": 5,
+   "order": 20,
+   "score": "misa-v/sanctus-v.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-v/sanctus-v.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-v-agnus-dei-v",
+   "title": "Agnus Dei V",
+   "composer": "Misa V · Kyrie magnae Deus potentiae",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa V · Kyrie magnae Deus potentiae",
+   "groupSub": "Fiestas solemnes",
+   "groupOrder": 5,
+   "order": 30,
+   "score": "misa-v/agnus-dei-v.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-v/agnus-dei-v.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-vi-kyrie-vi",
+   "title": "Kyrie VI",
+   "composer": "Misa VI · Kyrie Rex Genitor",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa VI · Kyrie Rex Genitor",
+   "groupSub": "Fiestas",
+   "groupOrder": 6,
+   "order": 0,
+   "score": "misa-vi/kyrie-vi.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-vi/kyrie-vi.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-vi-gloria-vi",
+   "title": "Gloria VI",
+   "composer": "Misa VI · Kyrie Rex Genitor",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa VI · Kyrie Rex Genitor",
+   "groupSub": "Fiestas",
+   "groupOrder": 6,
+   "order": 10,
+   "score": "misa-vi/gloria-vi.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-vi/gloria-vi.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-vi-sanctus-vi",
+   "title": "Sanctus VI",
+   "composer": "Misa VI · Kyrie Rex Genitor",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa VI · Kyrie Rex Genitor",
+   "groupSub": "Fiestas",
+   "groupOrder": 6,
+   "order": 20,
+   "score": "misa-vi/sanctus-vi.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-vi/sanctus-vi.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-vi-agnus-dei-vi",
+   "title": "Agnus Dei VI",
+   "composer": "Misa VI · Kyrie Rex Genitor",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa VI · Kyrie Rex Genitor",
+   "groupSub": "Fiestas",
+   "groupOrder": 6,
+   "order": 30,
+   "score": "misa-vi/agnus-dei-vi.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-vi/agnus-dei-vi.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-vii-kyrie-vii",
+   "title": "Kyrie VII",
+   "composer": "Misa VII · Kyrie Rex splendens",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa VII · Kyrie Rex splendens",
+   "groupSub": "Fiestas",
+   "groupOrder": 7,
+   "order": 0,
+   "score": "misa-vii/kyrie-vii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-vii/kyrie-vii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-vii-gloria-vii",
+   "title": "Gloria VII",
+   "composer": "Misa VII · Kyrie Rex splendens",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa VII · Kyrie Rex splendens",
+   "groupSub": "Fiestas",
+   "groupOrder": 7,
+   "order": 10,
+   "score": "misa-vii/gloria-vii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-vii/gloria-vii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-vii-sanctus-vii",
+   "title": "Sanctus VII",
+   "composer": "Misa VII · Kyrie Rex splendens",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa VII · Kyrie Rex splendens",
+   "groupSub": "Fiestas",
+   "groupOrder": 7,
+   "order": 20,
+   "score": "misa-vii/sanctus-vii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-vii/sanctus-vii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-vii-agnus-dei-vii",
+   "title": "Agnus Dei VII",
+   "composer": "Misa VII · Kyrie Rex splendens",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa VII · Kyrie Rex splendens",
+   "groupSub": "Fiestas",
+   "groupOrder": 7,
+   "order": 30,
+   "score": "misa-vii/agnus-dei-vii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-vii/agnus-dei-vii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-viii-kyrie-viii",
+   "title": "Kyrie VIII",
+   "composer": "Misa VIII · De Angelis",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa VIII · De Angelis",
+   "groupSub": "Fiestas",
+   "groupOrder": 8,
+   "order": 0,
+   "score": "misa-viii/kyrie-viii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-viii/kyrie-viii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-viii-gloria-viii",
+   "title": "Gloria VIII",
+   "composer": "Misa VIII · De Angelis",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa VIII · De Angelis",
+   "groupSub": "Fiestas",
+   "groupOrder": 8,
+   "order": 10,
+   "score": "misa-viii/gloria-viii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-viii/gloria-viii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-viii-sanctus-viii",
+   "title": "Sanctus VIII",
+   "composer": "Misa VIII · De Angelis",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa VIII · De Angelis",
+   "groupSub": "Fiestas",
+   "groupOrder": 8,
+   "order": 20,
+   "score": "misa-viii/sanctus-viii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-viii/sanctus-viii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-viii-agnus-dei-viii",
+   "title": "Agnus Dei VIII",
+   "composer": "Misa VIII · De Angelis",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa VIII · De Angelis",
+   "groupSub": "Fiestas",
+   "groupOrder": 8,
+   "order": 30,
+   "score": "misa-viii/agnus-dei-viii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-viii/agnus-dei-viii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-ix-kyrie-ix",
+   "title": "Kyrie IX",
+   "composer": "Misa IX · Cum jubilo",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa IX · Cum jubilo",
+   "groupSub": "Fiestas de la Virgen María",
+   "groupOrder": 9,
+   "order": 0,
+   "score": "misa-ix/kyrie-ix.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-ix/kyrie-ix.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-ix-gloria-ix",
+   "title": "Gloria IX",
+   "composer": "Misa IX · Cum jubilo",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa IX · Cum jubilo",
+   "groupSub": "Fiestas de la Virgen María",
+   "groupOrder": 9,
+   "order": 10,
+   "score": "misa-ix/gloria-ix.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-ix/gloria-ix.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-ix-sanctus-ix",
+   "title": "Sanctus IX",
+   "composer": "Misa IX · Cum jubilo",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa IX · Cum jubilo",
+   "groupSub": "Fiestas de la Virgen María",
+   "groupOrder": 9,
+   "order": 20,
+   "score": "misa-ix/sanctus-ix.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-ix/sanctus-ix.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-ix-agnus-dei-ix",
+   "title": "Agnus Dei IX",
+   "composer": "Misa IX · Cum jubilo",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa IX · Cum jubilo",
+   "groupSub": "Fiestas de la Virgen María",
+   "groupOrder": 9,
+   "order": 30,
+   "score": "misa-ix/agnus-dei-ix.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-ix/agnus-dei-ix.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-x-kyrie-x",
+   "title": "Kyrie X",
+   "composer": "Misa X · Alme Pater",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa X · Alme Pater",
+   "groupSub": "Memorias de la Virgen María",
+   "groupOrder": 10,
+   "order": 0,
+   "score": "misa-x/kyrie-x.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-x/kyrie-x.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-x-gloria-x",
+   "title": "Gloria X",
+   "composer": "Misa X · Alme Pater",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa X · Alme Pater",
+   "groupSub": "Memorias de la Virgen María",
+   "groupOrder": 10,
+   "order": 10,
+   "score": "misa-x/gloria-x.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-x/gloria-x.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-x-sanctus-x",
+   "title": "Sanctus X",
+   "composer": "Misa X · Alme Pater",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa X · Alme Pater",
+   "groupSub": "Memorias de la Virgen María",
+   "groupOrder": 10,
+   "order": 20,
+   "score": "misa-x/sanctus-x.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-x/sanctus-x.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-x-agnus-dei-x",
+   "title": "Agnus Dei X",
+   "composer": "Misa X · Alme Pater",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa X · Alme Pater",
+   "groupSub": "Memorias de la Virgen María",
+   "groupOrder": 10,
+   "order": 30,
+   "score": "misa-x/agnus-dei-x.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-x/agnus-dei-x.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xi-kyrie-xi",
+   "title": "Kyrie XI",
+   "composer": "Misa XI · Orbis factor",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XI · Orbis factor",
+   "groupSub": "Domingos del Tiempo Ordinario",
+   "groupOrder": 11,
+   "order": 0,
+   "score": "misa-xi/kyrie-xi.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xi/kyrie-xi.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xi-gloria-xi",
+   "title": "Gloria XI",
+   "composer": "Misa XI · Orbis factor",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XI · Orbis factor",
+   "groupSub": "Domingos del Tiempo Ordinario",
+   "groupOrder": 11,
+   "order": 10,
+   "score": "misa-xi/gloria-xi.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xi/gloria-xi.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xi-sanctus-xi",
+   "title": "Sanctus XI",
+   "composer": "Misa XI · Orbis factor",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XI · Orbis factor",
+   "groupSub": "Domingos del Tiempo Ordinario",
+   "groupOrder": 11,
+   "order": 20,
+   "score": "misa-xi/sanctus-xi.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xi/sanctus-xi.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xi-agnus-dei-xi",
+   "title": "Agnus Dei XI",
+   "composer": "Misa XI · Orbis factor",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XI · Orbis factor",
+   "groupSub": "Domingos del Tiempo Ordinario",
+   "groupOrder": 11,
+   "order": 30,
+   "score": "misa-xi/agnus-dei-xi.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xi/agnus-dei-xi.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xii-kyrie-xii",
+   "title": "Kyrie XII",
+   "composer": "Misa XII · Pater cuncta",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XII · Pater cuncta",
+   "groupSub": "Memorias",
+   "groupOrder": 12,
+   "order": 0,
+   "score": "misa-xii/kyrie-xii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xii/kyrie-xii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xii-gloria-xii",
+   "title": "Gloria XII",
+   "composer": "Misa XII · Pater cuncta",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XII · Pater cuncta",
+   "groupSub": "Memorias",
+   "groupOrder": 12,
+   "order": 10,
+   "score": "misa-xii/gloria-xii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xii/gloria-xii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xii-sanctus-xii",
+   "title": "Sanctus XII",
+   "composer": "Misa XII · Pater cuncta",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XII · Pater cuncta",
+   "groupSub": "Memorias",
+   "groupOrder": 12,
+   "order": 20,
+   "score": "misa-xii/sanctus-xii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xii/sanctus-xii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xii-agnus-dei-xii",
+   "title": "Agnus Dei XII",
+   "composer": "Misa XII · Pater cuncta",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XII · Pater cuncta",
+   "groupSub": "Memorias",
+   "groupOrder": 12,
+   "order": 30,
+   "score": "misa-xii/agnus-dei-xii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xii/agnus-dei-xii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xiii-kyrie-xiii",
+   "title": "Kyrie XIII",
+   "composer": "Misa XIII · Stelliferi conditor orbis",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XIII · Stelliferi conditor orbis",
+   "groupSub": "Memorias",
+   "groupOrder": 13,
+   "order": 0,
+   "score": "misa-xiii/kyrie-xiii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xiii/kyrie-xiii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xiii-gloria-xiii",
+   "title": "Gloria XIII",
+   "composer": "Misa XIII · Stelliferi conditor orbis",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XIII · Stelliferi conditor orbis",
+   "groupSub": "Memorias",
+   "groupOrder": 13,
+   "order": 10,
+   "score": "misa-xiii/gloria-xiii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xiii/gloria-xiii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xiii-sanctus-xiii",
+   "title": "Sanctus XIII",
+   "composer": "Misa XIII · Stelliferi conditor orbis",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XIII · Stelliferi conditor orbis",
+   "groupSub": "Memorias",
+   "groupOrder": 13,
+   "order": 20,
+   "score": "misa-xiii/sanctus-xiii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xiii/sanctus-xiii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xiii-agnus-dei-xiii",
+   "title": "Agnus Dei XIII",
+   "composer": "Misa XIII · Stelliferi conditor orbis",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XIII · Stelliferi conditor orbis",
+   "groupSub": "Memorias",
+   "groupOrder": 13,
+   "order": 30,
+   "score": "misa-xiii/agnus-dei-xiii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xiii/agnus-dei-xiii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xiv-kyrie-xiv",
+   "title": "Kyrie XIV",
+   "composer": "Misa XIV · Iesu Redemptor",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XIV · Iesu Redemptor",
+   "groupSub": "Ferias del tiempo pascual",
+   "groupOrder": 14,
+   "order": 0,
+   "score": "misa-xiv/kyrie-xiv.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xiv/kyrie-xiv.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xiv-gloria-xiv",
+   "title": "Gloria XIV",
+   "composer": "Misa XIV · Iesu Redemptor",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XIV · Iesu Redemptor",
+   "groupSub": "Ferias del tiempo pascual",
+   "groupOrder": 14,
+   "order": 10,
+   "score": "misa-xiv/gloria-xiv.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xiv/gloria-xiv.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xiv-sanctus-xiv",
+   "title": "Sanctus XIV",
+   "composer": "Misa XIV · Iesu Redemptor",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XIV · Iesu Redemptor",
+   "groupSub": "Ferias del tiempo pascual",
+   "groupOrder": 14,
+   "order": 20,
+   "score": "misa-xiv/sanctus-xiv.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xiv/sanctus-xiv.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xiv-agnus-dei-xiv",
+   "title": "Agnus Dei XIV",
+   "composer": "Misa XIV · Iesu Redemptor",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XIV · Iesu Redemptor",
+   "groupSub": "Ferias del tiempo pascual",
+   "groupOrder": 14,
+   "order": 30,
+   "score": "misa-xiv/agnus-dei-xiv.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xiv/agnus-dei-xiv.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xv-kyrie-xv",
+   "title": "Kyrie XV",
+   "composer": "Misa XV · Dominator Deus",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XV · Dominator Deus",
+   "groupSub": "Memorias y ferias",
+   "groupOrder": 15,
+   "order": 0,
+   "score": "misa-xv/kyrie-xv.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xv/kyrie-xv.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xv-gloria-xv",
+   "title": "Gloria XV",
+   "composer": "Misa XV · Dominator Deus",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XV · Dominator Deus",
+   "groupSub": "Memorias y ferias",
+   "groupOrder": 15,
+   "order": 10,
+   "score": "misa-xv/gloria-xv.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xv/gloria-xv.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xv-sanctus-xv",
+   "title": "Sanctus XV",
+   "composer": "Misa XV · Dominator Deus",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XV · Dominator Deus",
+   "groupSub": "Memorias y ferias",
+   "groupOrder": 15,
+   "order": 20,
+   "score": "misa-xv/sanctus-xv.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xv/sanctus-xv.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xv-agnus-dei-xv",
+   "title": "Agnus Dei XV",
+   "composer": "Misa XV · Dominator Deus",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XV · Dominator Deus",
+   "groupSub": "Memorias y ferias",
+   "groupOrder": 15,
+   "order": 30,
+   "score": "misa-xv/agnus-dei-xv.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xv/agnus-dei-xv.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xvi-kyrie-xvi",
+   "title": "Kyrie XVI",
+   "composer": "Misa XVI · In feriis per annum",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XVI · In feriis per annum",
+   "groupSub": "Ferias del Tiempo Ordinario",
+   "groupOrder": 16,
+   "order": 0,
+   "score": "misa-xvi/kyrie-xvi.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xvi/kyrie-xvi.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xvi-sanctus-xvi",
+   "title": "Sanctus XVI",
+   "composer": "Misa XVI · In feriis per annum",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XVI · In feriis per annum",
+   "groupSub": "Ferias del Tiempo Ordinario",
+   "groupOrder": 16,
+   "order": 20,
+   "score": "misa-xvi/sanctus-xvi.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xvi/sanctus-xvi.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xvi-agnus-dei-xvi",
+   "title": "Agnus Dei XVI",
+   "composer": "Misa XVI · In feriis per annum",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XVI · In feriis per annum",
+   "groupSub": "Ferias del Tiempo Ordinario",
+   "groupOrder": 16,
+   "order": 30,
+   "score": "misa-xvi/agnus-dei-xvi.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xvi/agnus-dei-xvi.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xvii-kyrie-xvii-opcion-a",
+   "title": "Kyrie XVII (opción A)",
+   "composer": "Misa XVII · In Dominicis Adventus et Quadragesimae",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XVII · In Dominicis Adventus et Quadragesimae",
+   "groupSub": "Domingos de Adviento y Cuaresma",
+   "groupOrder": 17,
+   "order": 1,
+   "score": "misa-xvii/kyrie-xvii-opcion-a.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xvii/kyrie-xvii-opcion-a.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xvii-kyrie-xvii-opcion-b",
+   "title": "Kyrie XVII (opción B)",
+   "composer": "Misa XVII · In Dominicis Adventus et Quadragesimae",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XVII · In Dominicis Adventus et Quadragesimae",
+   "groupSub": "Domingos de Adviento y Cuaresma",
+   "groupOrder": 17,
+   "order": 1,
+   "score": "misa-xvii/kyrie-xvii-opcion-b.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xvii/kyrie-xvii-opcion-b.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xvii-sanctus-xvii",
+   "title": "Sanctus XVII",
+   "composer": "Misa XVII · In Dominicis Adventus et Quadragesimae",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XVII · In Dominicis Adventus et Quadragesimae",
+   "groupSub": "Domingos de Adviento y Cuaresma",
+   "groupOrder": 17,
+   "order": 20,
+   "score": "misa-xvii/sanctus-xvii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xvii/sanctus-xvii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xvii-agnus-dei-xvii",
+   "title": "Agnus Dei XVII",
+   "composer": "Misa XVII · In Dominicis Adventus et Quadragesimae",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XVII · In Dominicis Adventus et Quadragesimae",
+   "groupSub": "Domingos de Adviento y Cuaresma",
+   "groupOrder": 17,
+   "order": 30,
+   "score": "misa-xvii/agnus-dei-xvii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xvii/agnus-dei-xvii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xviii-kyrie-xviii",
+   "title": "Kyrie XVIII",
+   "composer": "Misa XVIII · Deus Genitor alme",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XVIII · Deus Genitor alme",
+   "groupSub": "Ferias de Adviento y Cuaresma; Misa de difuntos",
+   "groupOrder": 18,
+   "order": 0,
+   "score": "misa-xviii/kyrie-xviii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xviii/kyrie-xviii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xviii-kyrie-xviii-pro-defunctis",
+   "title": "Kyrie XVIII (Pro defunctis)",
+   "composer": "Misa XVIII · Deus Genitor alme",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XVIII · Deus Genitor alme",
+   "groupSub": "Ferias de Adviento y Cuaresma; Misa de difuntos",
+   "groupOrder": 18,
+   "order": 1,
+   "score": "misa-xviii/kyrie-xviii-pro-defunctis.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xviii/kyrie-xviii-pro-defunctis.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xviii-sanctus-xviii",
+   "title": "Sanctus XVIII",
+   "composer": "Misa XVIII · Deus Genitor alme",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XVIII · Deus Genitor alme",
+   "groupSub": "Ferias de Adviento y Cuaresma; Misa de difuntos",
+   "groupOrder": 18,
+   "order": 20,
+   "score": "misa-xviii/sanctus-xviii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xviii/sanctus-xviii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xviii-agnus-dei-xviii",
+   "title": "Agnus Dei XVIII",
+   "composer": "Misa XVIII · Deus Genitor alme",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XVIII · Deus Genitor alme",
+   "groupSub": "Ferias de Adviento y Cuaresma; Misa de difuntos",
+   "groupOrder": 18,
+   "order": 30,
+   "score": "misa-xviii/agnus-dei-xviii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xviii/agnus-dei-xviii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-misa-xviii-agnus-dei-xviii-pro-defunctis",
+   "title": "Agnus Dei XVIII (Pro defunctis)",
+   "composer": "Misa XVIII · Deus Genitor alme",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Misa XVIII · Deus Genitor alme",
+   "groupSub": "Ferias de Adviento y Cuaresma; Misa de difuntos",
+   "groupOrder": 18,
+   "order": 31,
+   "score": "misa-xviii/agnus-dei-xviii-pro-defunctis.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "misa-xviii/agnus-dei-xviii-pro-defunctis.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-credo-credo-i",
+   "title": "Credo I",
+   "composer": "Credo",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Credo",
+   "groupSub": "Credo I – VI",
+   "groupOrder": 30,
+   "order": 1,
+   "score": "credo/credo-i.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "credo/credo-i.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-credo-credo-ii",
+   "title": "Credo II",
+   "composer": "Credo",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Credo",
+   "groupSub": "Credo I – VI",
+   "groupOrder": 30,
+   "order": 2,
+   "score": "credo/credo-ii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "credo/credo-ii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-credo-credo-iii",
+   "title": "Credo III",
+   "composer": "Credo",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Credo",
+   "groupSub": "Credo I – VI",
+   "groupOrder": 30,
+   "order": 3,
+   "score": "credo/credo-iii.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "credo/credo-iii.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-credo-credo-iv",
+   "title": "Credo IV",
+   "composer": "Credo",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Credo",
+   "groupSub": "Credo I – VI",
+   "groupOrder": 30,
+   "order": 4,
+   "score": "credo/credo-iv.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "credo/credo-iv.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-credo-credo-v",
+   "title": "Credo V",
+   "composer": "Credo",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Credo",
+   "groupSub": "Credo I – VI",
+   "groupOrder": 30,
+   "order": 5,
+   "score": "credo/credo-v.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "credo/credo-v.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-credo-credo-vi",
+   "title": "Credo VI",
+   "composer": "Credo",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Credo",
+   "groupSub": "Credo I – VI",
+   "groupOrder": 30,
+   "order": 6,
+   "score": "credo/credo-vi.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {
+      "ALL": "credo/credo-vi.mp3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kyr-libro",
+   "title": "Acompañamiento del Kyriale Vaticano",
+   "composer": "Libro",
+   "section": "kyriale",
+   "kind": "chant",
+   "base": "kyriale/",
+   "group": "Libro",
+   "groupSub": "Desrocquettes y Potiron (Desclée) · partitura de órgano, sin audio",
+   "groupOrder": 40,
+   "order": 1,
+   "score": "libro/kyriale-romanum.pdf",
+   "versions": [
+    {
+     "name": "Grabación",
+     "tracks": {}
+    }
+   ]
+  }
+ ]
+}
