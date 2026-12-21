@@ -8,6 +8,9 @@ on:
   push:
     branches: [main, master]
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -46,3 +49,12 @@ jobs:
         with:
           name: Cantorum-apk
           path: Cantorum.apk
+
+      - name: Publicar descarga directa (Releases)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Cantorum APK ${{ github.run_number }}
+          body: APK de prueba para Android. Descarga directa del último:\nhttps://github.com/${{ github.repository }}/releases/latest/download/Cantorum.apk
+          files: Cantorum.apk
+          make_latest: true
