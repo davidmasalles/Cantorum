@@ -1,0 +1,222 @@
+{
+ "title": "Kyrie",
+ "composer": "Francisco Guerrero (1528–1599)",
+ "section": "missa",
+ "group": "Missa Beata Mater · Francisco Guerrero",
+ "groupSub": "Liber primus missarum, 1566 · edición de Nancho Álvarez",
+ "groupOrder": 1,
+ "order": 1,
+ "voicing": "SATB",
+ "info": "Kyrie de la «Missa Beata Mater» (Liber primus missarum, Sevilla 1566). Kyrie I: compases 1–20 · Christe: 21–38 · Kyrie II: 39–57. La grabación suena una tercera mayor más alta que la partitura escrita; las notas iniciales de la app están en el tono de la grabación. Partitura: Nancho Álvarez (tomasluisdevictoria.org). Grabaciones: ccwatershed.org.",
+ "score": "score.pdf",
+ "startNotes": {
+  "S": "C#5",
+  "A": "B3",
+  "T": "B3",
+  "B": "F#3"
+ },
+ "systems": [
+  {
+   "page": 1,
+   "top": 87.0,
+   "bottom": 300.5,
+   "x": [
+    130.2,
+    223.8,
+    270.2,
+    337.0,
+    422.8,
+    497.5,
+    566.2
+   ]
+  },
+  {
+   "page": 1,
+   "top": 337.5,
+   "bottom": 550.5,
+   "x": [
+    28.2,
+    124.8,
+    199.0,
+    275.0,
+    353.8,
+    424.2,
+    495.2,
+    566.2
+   ]
+  },
+  {
+   "page": 1,
+   "top": 588.0,
+   "bottom": 801.0,
+   "x": [
+    28.2,
+    141.2,
+    214.2,
+    283.8,
+    360.0,
+    452.0,
+    523.8,
+    565.5
+   ]
+  },
+  {
+   "page": 2,
+   "top": 35.0,
+   "bottom": 260.0,
+   "x": [
+    28.2,
+    111.2,
+    189.0,
+    280.2,
+    379.8,
+    465.8,
+    566.2
+   ]
+  },
+  {
+   "page": 2,
+   "top": 303.5,
+   "bottom": 528.5,
+   "x": [
+    28.2,
+    141.8,
+    222.0,
+    318.5,
+    398.8,
+    482.2,
+    566.2
+   ]
+  },
+  {
+   "page": 2,
+   "top": 572.0,
+   "bottom": 797.0,
+   "x": [
+    28.2,
+    146.8,
+    234.8,
+    313.2,
+    409.8,
+    481.0,
+    565.5
+   ]
+  },
+  {
+   "page": 3,
+   "top": 35.0,
+   "bottom": 260.0,
+   "x": [
+    28.2,
+    126.8,
+    228.5,
+    309.8,
+    384.8,
+    478.8,
+    566.2
+   ]
+  },
+  {
+   "page": 3,
+   "top": 303.5,
+   "bottom": 528.5,
+   "x": [
+    28.2,
+    121.0,
+    197.2,
+    273.2,
+    337.5,
+    417.0,
+    493.0,
+    566.2
+   ]
+  },
+  {
+   "page": 3,
+   "top": 572.0,
+   "bottom": 797.0,
+   "x": [
+    28.2,
+    138.2,
+    240.0,
+    334.8,
+    434.2,
+    515.8,
+    564.8
+   ]
+  }
+ ],
+ "versions": [
+  {
+   "name": "Grabación",
+   "tracks": {
+    "S": "soprano.mp3",
+    "A": "alto.mp3",
+    "T": "tenor.mp3",
+    "B": "bass.mp3",
+    "ALL": "tutti.mp3"
+   },
+   "barTimes": [
+    0.41,
+    2.83,
+    5.05,
+    7.28,
+    9.5,
+    11.78,
+    14.0,
+    16.23,
+    18.51,
+    20.67,
+    22.98,
+    25.22,
+    27.45,
+    29.72,
+    31.93,
+    34.2,
+    36.44,
+    38.75,
+    41.2,
+    43.8,
+    48.84,
+    51.02,
+    53.01,
+    54.86,
+    56.71,
+    58.73,
+    60.63,
+    62.54,
+    64.5,
+    66.38,
+    68.31,
+    70.16,
+    72.15,
+    74.1,
+    76.01,
+    77.99,
+    80.05,
+    82.1,
+    87.81,
+    90.09,
+    92.41,
+    94.66,
+    96.95,
+    99.25,
+    101.53,
+    103.87,
+    106.13,
+    108.43,
+    110.68,
+    112.98,
+    115.27,
+    117.58,
+    119.82,
+    122.08,
+    124.13,
+    126.29,
+    128.43,
+    134.6
+   ],
+   "note": "Con todas las voces activas suena la mezcla del coro completo; al silenciar o destacar una voz se usan las pistas individuales."
+  }
+ ]
+}

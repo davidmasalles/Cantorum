@@ -142,7 +142,7 @@ function confirmSheet(title, text, okLabel, danger = false) {
 }
 
 // ================= BIBLIOTECA =================
-const CREDITS = `“O magnum mysterium”: edición de James Gibb.<br>Audios y partituras de “Adoremus in aeternum” y “Ave Maria”: ccwatershed.org.<br>“Iesu dulcis memoria”: edición de Nancho Álvarez (tomasluisdevictoria.org).`;
+const CREDITS = `“O magnum mysterium”: edición de James Gibb.<br>Audios y partituras de “Adoremus in aeternum” y “Ave Maria”, y audios de la «Missa Beata Mater»: ccwatershed.org.<br>“Iesu dulcis memoria” y «Missa Beata Mater»: ediciones de Nancho Álvarez (tomasluisdevictoria.org).`;
 
 async function showHome() {
   const el = h(`<div class="screen">
@@ -226,7 +226,7 @@ async function showSection(secId) {
         .forEach(s => { const k = s.group || 'Otros'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); });
       groups.forEach((items, name) => {
         rep += `<div class="group-head"><div class="gh-t">${esc(name)}</div>${items[0].groupSub ? `<div class="gh-s">${esc(items[0].groupSub)}</div>` : ''}</div>
-          <div class="group-grid">${items.map(card).join('')}</div>`;
+          <div class="group-grid ${isChant(items[0]) ? '' : 'wide'}">${items.map(card).join('')}</div>`;
       });
     } else if (b.length) rep = `<div class="section-label">Repertorio</div>${b.map(card).join('')}`;
     list.innerHTML = `
