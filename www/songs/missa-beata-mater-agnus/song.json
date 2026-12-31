@@ -1,0 +1,156 @@
+{
+ "title": "Agnus Dei",
+ "composer": "Francisco Guerrero (1528–1599)",
+ "section": "missa",
+ "group": "Missa Beata Mater · Francisco Guerrero",
+ "groupSub": "Liber primus missarum, 1566 · edición de Nancho Álvarez",
+ "groupOrder": 1,
+ "order": 6,
+ "voicing": "SA1A2TB",
+ "info": "Agnus Dei a 5 voces (Superius, Altus I, Altus II, Tenor y Bassus) de la «Missa Beata Mater». En la grabación, las contraltos entonan durante unos 12 segundos antes del compás 1. En la app, el botón de Contralto permite elegir Contralto 1 o Contralto 2. La grabación suena un tono más alta que la partitura escrita. Partitura: Nancho Álvarez (tomasluisdevictoria.org). Grabaciones: ccwatershed.org.",
+ "score": "score.pdf",
+ "startNotes": {
+  "S": "A4",
+  "A1": "A3",
+  "A2": "A3",
+  "T": "A3",
+  "B": "A2"
+ },
+ "systems": [
+  {
+   "page": 1,
+   "top": 67.5,
+   "bottom": 300.5,
+   "x": [
+    135.8,
+    268.2,
+    346.5,
+    419.2,
+    493.2,
+    566.2
+   ]
+  },
+  {
+   "page": 1,
+   "top": 322.0,
+   "bottom": 560.0,
+   "x": [
+    28.2,
+    146.0,
+    221.8,
+    319.0,
+    400.5,
+    484.2,
+    566.2
+   ]
+  },
+  {
+   "page": 1,
+   "top": 581.5,
+   "bottom": 810.5,
+   "x": [
+    28.2,
+    150.8,
+    235.2,
+    317.5,
+    406.8,
+    481.2,
+    566.2
+   ]
+  },
+  {
+   "page": 2,
+   "top": 27.5,
+   "bottom": 269.5,
+   "x": [
+    28.2,
+    144.8,
+    234.2,
+    318.8,
+    390.8,
+    473.8,
+    566.2
+   ]
+  },
+  {
+   "page": 2,
+   "top": 296.5,
+   "bottom": 538.5,
+   "x": [
+    28.2,
+    132.8,
+    229.8,
+    313.5,
+    403.2,
+    479.8,
+    566.2
+   ]
+  },
+  {
+   "page": 2,
+   "top": 565.0,
+   "bottom": 807.5,
+   "x": [
+    28.2,
+    140.2,
+    244.0,
+    333.2,
+    397.2,
+    473.8,
+    564.8
+   ]
+  }
+ ],
+ "versions": [
+  {
+   "name": "Grabación",
+   "tracks": {
+    "S": "soprano.mp3",
+    "A1": "alto1.mp3",
+    "A2": "alto2.mp3",
+    "T": "tenor.mp3",
+    "B": "bass.mp3",
+    "ALL": "tutti.mp3"
+   },
+   "barTimes": [
+    13.0,
+    15.29,
+    17.58,
+    19.87,
+    22.16,
+    24.45,
+    26.74,
+    29.03,
+    31.32,
+    33.61,
+    35.9,
+    38.19,
+    40.48,
+    42.77,
+    45.06,
+    47.35,
+    49.64,
+    51.93,
+    54.22,
+    56.51,
+    58.8,
+    61.09,
+    63.38,
+    65.67,
+    67.96,
+    70.25,
+    72.54,
+    74.83,
+    77.12,
+    79.41,
+    81.7,
+    83.99,
+    86.28,
+    88.57,
+    90.86,
+    94.7
+   ],
+   "note": "Con todas las voces activas suena la mezcla del coro completo; al silenciar o destacar una voz se usan las pistas individuales."
+  }
+ ]
+}

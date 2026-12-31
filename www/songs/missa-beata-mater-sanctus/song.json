@@ -1,0 +1,240 @@
+{
+ "title": "Sanctus",
+ "composer": "Francisco Guerrero (1528–1599)",
+ "section": "missa",
+ "group": "Missa Beata Mater · Francisco Guerrero",
+ "groupSub": "Liber primus missarum, 1566 · edición de Nancho Álvarez",
+ "groupOrder": 1,
+ "order": 4,
+ "voicing": "SATB",
+ "info": "Sanctus de la «Missa Beata Mater». Compases 1–34 en compás binario; el Hosanna (compases 35–66) en ternario, más ligero. La grabación suena un tono más alta que la partitura escrita; las notas iniciales están en el tono de la grabación. Partitura: Nancho Álvarez (tomasluisdevictoria.org). Grabaciones: ccwatershed.org.",
+ "score": "score.pdf",
+ "startNotes": {
+  "S": "A4",
+  "A": "A3",
+  "T": "D4",
+  "B": "A3"
+ },
+ "systems": [
+  {
+   "page": 1,
+   "top": 87.5,
+   "bottom": 296.0,
+   "x": [
+    133.0,
+    231.2,
+    278.2,
+    334.0,
+    418.2,
+    482.2,
+    566.2
+   ]
+  },
+  {
+   "page": 1,
+   "top": 338.5,
+   "bottom": 547.0,
+   "x": [
+    28.2,
+    118.2,
+    188.8,
+    267.8,
+    340.2,
+    420.8,
+    501.2,
+    566.2
+   ]
+  },
+  {
+   "page": 1,
+   "top": 589.5,
+   "bottom": 798.0,
+   "x": [
+    28.2,
+    124.8,
+    191.8,
+    274.8,
+    346.2,
+    418.2,
+    480.8,
+    566.2
+   ]
+  },
+  {
+   "page": 2,
+   "top": 37.5,
+   "bottom": 257.0,
+   "x": [
+    28.2,
+    129.8,
+    200.8,
+    280.8,
+    353.5,
+    405.5,
+    494.2,
+    566.2
+   ]
+  },
+  {
+   "page": 2,
+   "top": 306.0,
+   "bottom": 525.5,
+   "x": [
+    28.2,
+    137.2,
+    205.2,
+    276.2,
+    365.2,
+    459.8,
+    522.8,
+    565.5
+   ]
+  },
+  {
+   "page": 2,
+   "top": 574.5,
+   "bottom": 794.0,
+   "x": [
+    133.0,
+    232.8,
+    296.8,
+    360.8,
+    438.2,
+    501.8,
+    566.2
+   ]
+  },
+  {
+   "page": 3,
+   "top": 37.5,
+   "bottom": 257.0,
+   "x": [
+    28.2,
+    120.8,
+    183.2,
+    245.8,
+    304.8,
+    363.8,
+    441.8,
+    506.8,
+    566.2
+   ]
+  },
+  {
+   "page": 3,
+   "top": 306.0,
+   "bottom": 525.5,
+   "x": [
+    28.2,
+    108.8,
+    173.5,
+    231.8,
+    281.2,
+    336.5,
+    395.2,
+    451.2,
+    510.2,
+    566.2
+   ]
+  },
+  {
+   "page": 3,
+   "top": 574.5,
+   "bottom": 794.0,
+   "x": [
+    28.2,
+    117.8,
+    169.8,
+    228.2,
+    285.8,
+    344.2,
+    403.0,
+    472.2,
+    524.2,
+    564.8
+   ]
+  }
+ ],
+ "versions": [
+  {
+   "name": "Grabación",
+   "tracks": {
+    "S": "soprano.mp3",
+    "A": "alto.mp3",
+    "T": "tenor.mp3",
+    "B": "bass.mp3",
+    "ALL": "tutti.mp3"
+   },
+   "barTimes": [
+    0.522,
+    3.028,
+    5.459,
+    7.885,
+    10.31,
+    12.667,
+    15.024,
+    17.414,
+    19.805,
+    22.161,
+    24.552,
+    26.943,
+    29.356,
+    31.77,
+    34.185,
+    36.541,
+    38.955,
+    41.369,
+    43.725,
+    46.175,
+    48.624,
+    51.073,
+    53.407,
+    55.867,
+    58.223,
+    60.579,
+    62.934,
+    65.313,
+    67.681,
+    70.048,
+    72.427,
+    74.806,
+    77.173,
+    79.576,
+    82.024,
+    83.189,
+    84.49,
+    85.741,
+    86.992,
+    88.317,
+    89.643,
+    90.932,
+    92.222,
+    93.51,
+    94.798,
+    96.087,
+    97.363,
+    98.64,
+    99.917,
+    101.193,
+    102.47,
+    103.771,
+    105.072,
+    106.349,
+    107.612,
+    108.913,
+    110.177,
+    111.441,
+    112.755,
+    114.069,
+    115.346,
+    116.659,
+    117.936,
+    119.213,
+    120.551,
+    121.921,
+    123.321
+   ],
+   "note": "Con todas las voces activas suena la mezcla del coro completo; al silenciar o destacar una voz se usan las pistas individuales."
+  }
+ ]
+}

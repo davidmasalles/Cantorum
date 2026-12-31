@@ -1,0 +1,138 @@
+{
+ "title": "Benedictus",
+ "composer": "Francisco Guerrero (1528–1599)",
+ "section": "missa",
+ "group": "Missa Beata Mater · Francisco Guerrero",
+ "groupSub": "Liber primus missarum, 1566 · edición de Nancho Álvarez",
+ "groupOrder": 1,
+ "order": 5,
+ "voicing": "SAT",
+ "info": "Benedictus a 3 voces (Superius, Altus y Tenor) de la «Missa Beata Mater». Al final la partitura indica «Hosanna ut supra»: se repite el Hosanna del Sanctus (compases 35–66), que está en el Sanctus de esta misa. La grabación suena un tono más alta que la partitura escrita. Partitura: Nancho Álvarez (tomasluisdevictoria.org). Grabaciones: ccwatershed.org.",
+ "score": "score.pdf",
+ "startNotes": {
+  "S": "A4",
+  "A": "E4",
+  "T": "A3"
+ },
+ "systems": [
+  {
+   "page": 1,
+   "top": 67.0,
+   "bottom": 199.5,
+   "x": [
+    127.2,
+    226.2,
+    304.2,
+    355.2,
+    415.2,
+    492.8,
+    566.2
+   ]
+  },
+  {
+   "page": 1,
+   "top": 214.0,
+   "bottom": 354.5,
+   "x": [
+    28.2,
+    138.8,
+    212.8,
+    308.8,
+    400.8,
+    480.0,
+    566.2
+   ]
+  },
+  {
+   "page": 1,
+   "top": 369.0,
+   "bottom": 505.5,
+   "x": [
+    28.2,
+    148.0,
+    229.2,
+    312.0,
+    390.2,
+    478.2,
+    566.2
+   ]
+  },
+  {
+   "page": 1,
+   "top": 520.0,
+   "bottom": 655.5,
+   "x": [
+    28.2,
+    129.8,
+    203.2,
+    289.0,
+    363.2,
+    449.0,
+    502.2,
+    566.2
+   ]
+  },
+  {
+   "page": 1,
+   "top": 674.0,
+   "bottom": 814.5,
+   "x": [
+    28.2,
+    121.2,
+    196.5,
+    282.5,
+    353.2,
+    431.2,
+    495.2,
+    564.8
+   ]
+  }
+ ],
+ "versions": [
+  {
+   "name": "Grabación",
+   "tracks": {
+    "S": "soprano.mp3",
+    "A": "alto.mp3",
+    "T": "tenor.mp3",
+    "ALL": "tutti.mp3"
+   },
+   "barTimes": [
+    0.52,
+    3.06,
+    5.6,
+    8.14,
+    10.68,
+    13.22,
+    15.76,
+    18.3,
+    20.84,
+    23.38,
+    25.92,
+    28.46,
+    31.0,
+    33.54,
+    36.08,
+    38.62,
+    41.16,
+    43.7,
+    46.24,
+    48.78,
+    51.32,
+    53.86,
+    56.4,
+    58.94,
+    61.48,
+    64.02,
+    66.56,
+    69.1,
+    71.64,
+    74.18,
+    76.72,
+    79.26,
+    83.6
+   ],
+   "note": "Con todas las voces activas suena la mezcla del coro completo; al silenciar o destacar una voz se usan las pistas individuales."
+  }
+ ]
+}

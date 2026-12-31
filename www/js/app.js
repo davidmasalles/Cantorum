@@ -9,6 +9,10 @@ const VOICES = [
   { id: 'T', name: 'Tenor' },
   { id: 'B', name: 'Bajo' },
 ];
+// Todas las pistas de voz posibles. A1 y A2 aparecen en el mezclador como un solo cuadro de Contralto.
+const TRACK_IDS = ['S', 'A', 'A1', 'A2', 'T', 'B'];
+const TRACK_NAMES = { S: 'Soprano', A: 'Contralto', A1: 'Contralto 1', A2: 'Contralto 2', T: 'Tenor', B: 'Bajo' };
+const colorOf = id => `var(--${id[0]})`;
 const RATES = [0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1, 1.1, 1.25];
 
 // Secciones del menú principal. Cada canto lleva "section" en su song.json (por defecto: motecta).
@@ -205,7 +209,7 @@ async function showSection(secId) {
   const card = s => {
     if (isChant(s)) return chantCard(s);
     const v = (s.versions && s.versions[0] && s.versions[0].tracks) || {};
-    const dots = VOICES.map(x => `<span class="dot ${v[x.id] ? '' : 'off'}" style="background:var(--${x.id})">${x.id}</span>`).join('');
+    const dots = VOICES.map(x => `<span class="dot ${v[x.id] || v[x.id + '1'] ? '' : 'off'}" style="background:var(--${x.id})">${x.id}</span>`).join('');
     const initial = (s.title || '?').trim()[0]?.toUpperCase() || '♪';
     return `<button class="song-card" data-id="${esc(s.id)}">
       <div class="glyph">${esc(initial)}</div>
@@ -351,26 +355,61 @@ async function showSong(id) {
   el.addEventListener('input', () => { if (fullscreen) scheduleHide(); }, true);
 
   // ---- Mezclador ----
+  // Solo se muestran las voces que tiene el canto. Si hay Contralto 1 y 2, comparten un cuadro
+  // con un selector 1/2: M y volumen afectan a las dos; S deja en solo la contralto elegida.
   const mixer = q('.mixer');
+  let altoSel = prefs.altoSel === 'A2' ? 'A2' : 'A1';
+  const splitAlto = () => !!(player.voice('A1') && player.voice('A2'));
+  const columns = () => VOICES.filter(v => v.id === 'A' ? (player.voice('A') || splitAlto() || player.voice('A1')) : player.voice(v.id));
+  const idsOf = col => col === 'A' && splitAlto() ? ['A1', 'A2'] : [col === 'A' && !player.voice('A') && player.voice('A1') ? 'A1' : col];
   const renderMixer = () => {
-    mixer.innerHTML = VOICES.map(v => {
-      const pv = player.voice(v.id);
-      const cls = !pv || !pv.ok ? 'missing' : (pv.solo ? 'solo' : '') + (pv.mute || (player.parts.some(x => x.solo) && !pv.solo) ? ' muted' : '');
+    const cols = columns();
+    mixer.style.gridTemplateColumns = `repeat(${Math.max(1, cols.length)}, minmax(0, 1fr))`;
+    mixer.innerHTML = cols.map(v => {
+      const split = v.id === 'A' && splitAlto();
+      const main = split ? player.voice(altoSel) : player.voice(idsOf(v.id)[0]);
+      const anySolo = player.parts.some(x => x.solo);
+      const muted = idsOf(v.id).every(id => player.voice(id)?.mute);
+      const solo = split ? main?.solo : main?.solo;
+      const cls = !main || !main.ok ? 'missing' : (solo ? 'solo' : '') + (muted || (anySolo && !solo) ? ' muted' : '');
+      const label = split ? TRACK_NAMES[altoSel] : v.name;
       return `<div class="voice ${cls}" data-v="${v.id}">
-        <button class="vname" data-toggle style="color:var(--${v.id})"><span class="sw" style="background:var(--${v.id})"></span>${v.id}</button>
-        <div class="vlabel">${v.name}</div>
-        <input type="range" min="0" max="100" value="${Math.round((pv?.vol ?? 0.9) * 100)}" aria-label="Volumen ${v.name}">
+        <button class="vname" data-toggle style="color:var(--${v.id})"><span class="sw" style="background:var(--${v.id})"></span>${split ? 'A' + altoSel[1] : v.id}</button>
+        <div class="vlabel">${label}</div>
+        ${split ? `<div class="alto-sel" role="group" aria-label="Elegir contralto"><button data-alto="A1" class="${altoSel === 'A1' ? 'on' : ''}">1</button><button data-alto="A2" class="${altoSel === 'A2' ? 'on' : ''}">2</button></div>` : ''}
+        <input type="range" min="0" max="100" value="${Math.round((main?.vol ?? 0.9) * 100)}" aria-label="Volumen ${label}">
         <div class="vrow">
-          <button data-mute class="${pv?.mute ? 'on-mute' : ''}" aria-label="Silenciar ${v.name}">M</button>
-          <button data-solo class="${pv?.solo ? 'on-solo' : ''}" aria-label="Solo ${v.name}">S</button>
+          <button data-mute class="${muted ? 'on-mute' : ''}" aria-label="Silenciar ${label}">M</button>
+          <button data-solo class="${solo ? 'on-solo' : ''}" aria-label="Solo ${label}">S</button>
         </div></div>`;
     }).join('');
     mixer.querySelectorAll('.voice').forEach(box => {
-      const id = box.dataset.v;
-      box.querySelector('[data-toggle]').onclick = () => { player.toggleMute(id); renderMixer(); };
-      box.querySelector('[data-mute]').onclick = () => { player.toggleMute(id); renderMixer(); };
-      box.querySelector('[data-solo]').onclick = () => { player.toggleSolo(id); renderMixer(); };
-      box.querySelector('input').oninput = e => player.setVolume(id, e.target.value / 100);
+      const col = box.dataset.v;
+      const ids = idsOf(col);
+      const split = col === 'A' && splitAlto();
+      const toggleMute = () => {
+        const target = !ids.every(id => player.voice(id)?.mute);
+        ids.forEach(id => { const pv = player.voice(id); if (pv && pv.mute !== target) player.toggleMute(id); });
+        renderMixer();
+      };
+      box.querySelector('[data-toggle]').onclick = toggleMute;
+      box.querySelector('[data-mute]').onclick = toggleMute;
+      box.querySelector('[data-solo]').onclick = () => {
+        if (split) {
+          const other = altoSel === 'A1' ? 'A2' : 'A1';
+          if (player.voice(other)?.solo) player.toggleSolo(other);
+          player.toggleSolo(altoSel);
+        } else player.toggleSolo(ids[0]);
+        renderMixer();
+      };
+      box.querySelector('input').oninput = e => ids.forEach(id => player.setVolume(id, e.target.value / 100));
+      box.querySelectorAll('[data-alto]').forEach(btn => btn.onclick = () => {
+        const prev = altoSel; altoSel = btn.dataset.alto;
+        savePrefs(song.id, { altoSel });
+        // si la contralto anterior estaba en solo, el solo pasa a la elegida
+        if (prev !== altoSel && player.voice(prev)?.solo) { player.toggleSolo(prev); player.toggleSolo(altoSel); }
+        renderMixer();
+      });
     });
   };
 
@@ -460,14 +499,14 @@ async function showSong(id) {
   // ---- Notas iniciales ----
   q('[data-notes]').onclick = () => {
     const notes = song.startNotes || {};
-    const has = VOICES.filter(v => notes[v.id]);
+    const has = TRACK_IDS.filter(id => notes[id]);
     if (!has.length) { toast('Este canto no tiene notas iniciales definidas. Puedes agregarlas al editarlo.'); return; }
     const c = h(`<div><h3>Notas iniciales</h3><p>Toca una voz para escuchar su primera nota.</p>
-      <div class="notes-grid">${VOICES.map(v => `<button data-n="${v.id}" ${notes[v.id] ? '' : 'disabled style="opacity:.3"'}><b style="color:var(--${v.id})">${v.id}</b><span>${esc(noteLabel(notes[v.id]) || '—')}</span></button>`).join('')}</div>
+      <div class="notes-grid" style="grid-template-columns:repeat(${has.length}, minmax(0,1fr))">${has.map(id => `<button data-n="${id}"><b style="color:${colorOf(id)}">${id}</b><span>${esc(noteLabel(notes[id]))}</span></button>`).join('')}</div>
       <button class="wide-btn" data-all>Escuchar acorde (de grave a agudo)</button></div>`);
     c.querySelectorAll('[data-n]').forEach(b => b.onclick = () => player.tone(notes[b.dataset.n]));
     c.querySelector('[data-all]').onclick = () => {
-      ['B', 'T', 'A', 'S'].filter(v => notes[v]).forEach((v, i) => player.tone(notes[v], 3.2 - i * 0.45, i * 0.45));
+      ['B', 'T', 'A2', 'A1', 'A', 'S'].filter(v => notes[v]).forEach((v, i) => player.tone(notes[v], 3.2 - i * 0.45, i * 0.45));
     };
     openSheet(c);
   };
@@ -475,11 +514,12 @@ async function showSong(id) {
   // ---- Mi voz ----
   q('[data-focus]').onclick = () => {
     const c = h(`<div><h3>¿Qué voz cantas?</h3><p>Tu voz queda al frente y las demás suenan suaves de fondo.</p>
-      ${VOICES.map(v => `<button class="opt" data-f="${v.id}" ${player.voice(v.id)?.ok ? '' : 'disabled style="opacity:.35"'}><span class="dot" style="background:var(--${v.id})">${v.id}</span>${v.name}</button>`).join('')}
+      ${TRACK_IDS.filter(id => player.voice(id)?.ok).map(id => `<button class="opt" data-f="${id}"><span class="dot" style="background:${colorOf(id)}">${id}</span>${TRACK_NAMES[id]}</button>`).join('')}
       <button class="opt" data-f="-">Todas iguales (restablecer)</button></div>`);
     c.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
       const f = b.dataset.f;
       if (f === '-') player.resetMix(); else player.focus(f);
+      if (f === 'A1' || f === 'A2') { altoSel = f; savePrefs(song.id, { altoSel }); }
       savePrefs(song.id, { focus: f });
       renderMixer(); closeSheet();
     });
@@ -542,7 +582,7 @@ async function showSong(id) {
     barTimes = Array.isArray(v.barTimes) && v.barTimes.length > 1 ? v.barTimes : null;
     clearLoop();
     const tracks = [];
-    for (const vv of [...VOICES, { id: 'ALL' }]) {
+    for (const vv of [...TRACK_IDS.map(id => ({ id })), { id: 'ALL' }]) {
       const url = await resolveUrl(song, v.tracks?.[vv.id]);
       if (url) tracks.push({ id: vv.id, url });
     }
@@ -550,7 +590,7 @@ async function showSong(id) {
     await player.load(tracks);
     const failed = player.voices.filter(x => !x.ok).map(x => x.id);
     if (failed.length) toast(`No se pudo abrir el audio de: ${failed.join(', ')}`);
-    if (prefs.focus && prefs.focus !== '-') player.focus(prefs.focus);
+    if (prefs.focus && prefs.focus !== '-' && player.voice(prefs.focus)) player.focus(prefs.focus);
     setRate(prefs.rate || 1);
     renderMixer();
     if (t) player.seek(t);
