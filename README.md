@@ -60,8 +60,8 @@ Para verla como en un teléfono, usa el modo “dispositivo” de Chrome o Safar
 | `section` | Nombre en la app | Contenido |
 |---|---|---|
 | `kyriale` | Kyriale Romanum | Canto gregoriano del Ordinario |
-| `missa` | Missa brevis | Misas polifónicas |
-| `motecta` | Motecta sacra | Motetes polifónicos (valor por defecto) |
+| `missa` | Missa Brevis | Misas polifónicas |
+| `motecta` | Motecta Sacra | Motetes polifónicos (valor por defecto) |
 
 Las imágenes de cada sección están en `www/img/`.
 

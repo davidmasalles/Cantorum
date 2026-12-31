@@ -22,9 +22,9 @@ const RATES = [0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1, 1.1, 1.25];
 const SECTIONS = [
   { id: 'kyriale', name: 'Kyriale Romanum', sub: 'Canto gregoriano del Ordinario de la Misa', img: 'img/kyriale.jpg', pos: '50% 38%',
     empty: 'Aquí estará el Kyriale completo. Muy pronto agregaremos sus cantos.' },
-  { id: 'missa', name: 'Missa brevis', sub: 'Misas polifónicas', img: 'img/missa.jpg', pos: '50% 22%',
+  { id: 'missa', name: 'Missa Brevis', sub: 'Misas polifónicas', img: 'img/missa.jpg', pos: '50% 22%',
     empty: 'Aquí estarán las misas polifónicas. Por ahora esta sección está vacía.' },
-  { id: 'motecta', name: 'Motecta sacra', sub: 'Motetes polifónicos', img: 'img/motecta.jpg', pos: '50% 40%',
+  { id: 'motecta', name: 'Motecta Sacra', sub: 'Motetes polifónicos', img: 'img/motecta.jpg', pos: '50% 40%',
     empty: 'Aún no hay motetes en esta sección.' },
 ];
 const DEFAULT_SECTION = 'motecta';
@@ -155,7 +155,7 @@ function confirmSheet(title, text, okLabel, danger = false) {
 }
 
 // ================= BIBLIOTECA =================
-const CREDITS = `“O magnum mysterium”: edición de James Gibb.<br>Audios y partituras de “Adoremus in aeternum” y “Ave Maria”, y audios de la «Missa Beata Mater»: ccwatershed.org.<br>“Iesu dulcis memoria” y «Missa Beata Mater»: ediciones de Nancho Álvarez (tomasluisdevictoria.org).`;
+const CREDITS = `“O magnum mysterium”: edición de James Gibb.<br>Audios y partituras de “Adoremus in aeternum” y “Ave Maria”, y audios de la «Missa Beata Mater»: ccwatershed.org.<br>“Iesu dulcis memoria”, “Iesu rex admirabilis” y «Missa Beata Mater»: ediciones de Nancho Álvarez (tomasluisdevictoria.org).`;
 
 async function showHome() {
   const el = h(`<div class="screen">

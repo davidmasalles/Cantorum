@@ -1,0 +1,80 @@
+{
+ "title": "Iesu rex admirabilis",
+ "composer": "Giovanni Pierluigi da Palestrina (c. 1525–1594)",
+ "section": "motecta",
+ "voicing": "SAT",
+ "info": "Himno a 3 voces (Cantus, Altus y Tenor). Las estrofas 1, 3 y 5 se cantan en polifonía con la música de la partitura; las estrofas 2 y 4 se cantan con la melodía de canto llano escrita arriba. La grabación tiene la primera estrofa. Partitura: Nancho Álvarez (tomasluisdevictoria.org).",
+ "score": "score.pdf",
+ "startNotes": {
+  "S": "A4",
+  "A": "F4",
+  "T": "D4"
+ },
+ "systems": [
+  {
+   "page": 1,
+   "top": 59.0,
+   "bottom": 271.0,
+   "x": [
+    62.2,
+    191.8,
+    294.8,
+    399.2,
+    493.8,
+    566.2
+   ]
+  },
+  {
+   "page": 1,
+   "top": 289.0,
+   "bottom": 495.5,
+   "x": [
+    28.2,
+    145.2,
+    270.2,
+    418.2,
+    566.2
+   ]
+  },
+  {
+   "page": 1,
+   "top": 508.0,
+   "bottom": 718.5,
+   "x": [
+    28.2,
+    180.2,
+    311.2,
+    445.5,
+    564.8
+   ]
+  }
+ ],
+ "versions": [
+  {
+   "name": "Grabación",
+   "tracks": {
+    "S": "soprano.mp3",
+    "A": "alto.mp3",
+    "T": "tenor.mp3",
+    "ALL": "tutti.mp3"
+   },
+   "barTimes": [
+    1.09,
+    4.23,
+    7.48,
+    10.3,
+    13.3,
+    15.98,
+    19.05,
+    21.9,
+    24.4,
+    27.4,
+    30.3,
+    33.2,
+    36.2,
+    39.7
+   ],
+   "note": "Con todas las voces activas suena la grabación completa; al silenciar o destacar una voz se usan las pistas individuales."
+  }
+ ]
+}
