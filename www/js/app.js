@@ -157,7 +157,7 @@ function confirmSheet(title, text, okLabel, danger = false) {
 }
 
 // ================= BIBLIOTECA =================
-const CREDITS = `“O magnum mysterium”: edición de James Gibb.<br>Audios y partituras de “Adoremus in aeternum” y “Ave Maria”, y audios de la «Missa Beata Mater»: ccwatershed.org.<br>“Iesu dulcis memoria”, “Iesu rex admirabilis” y «Missa Beata Mater»: ediciones de Nancho Álvarez (tomasluisdevictoria.org).`;
+const CREDITS = `“O magnum mysterium”: edición de James Gibb.<br>Audios y partituras de “Adoremus in aeternum”, “Ave Maria” y “Alleluia” (Guerrero), y audios de la «Missa Beata Mater»: ccwatershed.org.<br>“Iesu dulcis memoria”, “Iesu rex admirabilis” y «Missa Beata Mater»: ediciones de Nancho Álvarez (tomasluisdevictoria.org).`;
 
 async function showHome() {
   const el = h(`<div class="screen">
@@ -441,6 +441,8 @@ async function showSong(id) {
 
   // ---- Compases ----
   const barCount = () => barTimes ? barTimes.length - 1 : 0;
+  // número del primer compás según la partitura (p. ej. 3 si la edición empieza a contar antes)
+  const bar1 = Number.isInteger(song.firstBar) ? song.firstBar : 1;
   function barAt(t) {
     if (!barTimes) return -1;
     let lo = 0, hi = barTimes.length - 2;
@@ -458,7 +460,7 @@ async function showSong(id) {
     timeEl.textContent = `${fmt(t)} / ${fmt(d)}`;
     if (barTimes) {
       const b = barAt(t);
-      barEl.textContent = `Comp. ${b + 1}/${barCount()}`;
+      barEl.textContent = `Comp. ${b + bar1}/${barCount() + bar1 - 1}`;
       score.showBar(b, score.follow && player.playing);
     } else barEl.textContent = fmt(t);
   }
@@ -472,7 +474,7 @@ async function showSong(id) {
     // Al empezar a sonar, lleva la partitura al compás actual
     if (player.playing && barTimes && score.follow) { score._userScrollAt = 0; score._placeHighlight(barAt(player.currentTime), true); }
   });
-  seek.addEventListener('input', () => { seeking = true; const t = seek.value / 1000 * (player.duration || 0); timeEl.textContent = `${fmt(t)} / ${fmt(player.duration)}`; if (barTimes) barEl.textContent = `Comp. ${barAt(t) + 1}/${barCount()}`; });
+  seek.addEventListener('input', () => { seeking = true; const t = seek.value / 1000 * (player.duration || 0); timeEl.textContent = `${fmt(t)} / ${fmt(player.duration)}`; if (barTimes) barEl.textContent = `Comp. ${barAt(t) + bar1}/${barCount() + bar1 - 1}`; });
   seek.addEventListener('change', () => { seeking = false; player.seek(seek.value / 1000 * (player.duration || 0)); score._userScrollAt = 0; score.showBar(barAt(player.currentTime), true); });
   playBtn.onclick = () => player.toggle();
 
@@ -508,12 +510,12 @@ async function showSong(id) {
     if (loopState === 0) {
       loopA = barTimes ? barAt(t) : t; loopState = 1;
       loopBtn.classList.add('on'); loopLabel.textContent = 'Fin?';
-      toast(barTimes ? `Inicio del bucle: compás ${loopA + 1}. Toca otra vez en el compás final.` : `Inicio del bucle: ${fmt(t)}. Toca otra vez para marcar el final.`, 3200);
+      toast(barTimes ? `Inicio del bucle: compás ${loopA + bar1}. Toca otra vez en el compás final.` : `Inicio del bucle: ${fmt(t)}. Toca otra vez para marcar el final.`, 3200);
     } else if (loopState === 1) {
       let start, end, label;
       if (barTimes) {
         let a = loopA, b = barAt(t); if (b < a) [a, b] = [b, a];
-        start = barTimes[a]; end = barTimes[b + 1] ?? player.duration; label = `${a + 1}–${b + 1}`;
+        start = barTimes[a]; end = barTimes[b + 1] ?? player.duration; label = `${a + bar1}–${b + bar1}`;
         score.setLoopBars(a, b);
       } else { start = Math.min(loopA, t); end = Math.max(loopA, t); if (end - start < 1) end = start + 4; label = `${fmt(start)}`; }
       player.setLoop(start, end); loopState = 2; loopLabel.textContent = label;

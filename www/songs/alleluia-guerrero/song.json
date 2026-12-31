@@ -1,0 +1,119 @@
+{
+ "title": "Alleluia",
+ "composer": "Francisco Guerrero (1528–1599)",
+ "section": "motecta",
+ "voicing": "SATB",
+ "firstBar": 3,
+ "info": "Aleluya a 4 voces, contrafactum de la Missa de Beata Virgine II de Guerrero, con versículos en tono de salmo tomados del Propio. Los versículos (pentagrama de arriba) los cantan sopranos y contraltos. La grabación tiene el Aleluya polifónico (compases 3 a 33). En las pistas de cada voz las demás suenan suaves de fondo. Partitura y audios: ccwatershed.org (n.º 145).",
+ "score": "score.pdf",
+ "startNotes": {
+  "S": "C5",
+  "A": "C4",
+  "T": "C4",
+  "B": "F3"
+ },
+ "systems": [
+  {
+   "page": 1,
+   "top": 117.5,
+   "bottom": 332.0,
+   "x": [
+    54.0,
+    122.0,
+    168.0,
+    222.5,
+    265.5,
+    323.0,
+    377.2,
+    434.5,
+    477.5,
+    520.5,
+    569.0
+   ]
+  },
+  {
+   "page": 1,
+   "top": 343.5,
+   "bottom": 551.0,
+   "x": [
+    54.0,
+    117.5,
+    163.0,
+    208.0,
+    253.0,
+    309.0,
+    354.0,
+    416.5,
+    461.5,
+    514.5,
+    569.0
+   ]
+  },
+  {
+   "page": 1,
+   "top": 558.0,
+   "bottom": 772.0,
+   "x": [
+    54.0,
+    119.5,
+    163.5,
+    219.0,
+    266.5,
+    315.5,
+    365.5,
+    412.5,
+    456.5,
+    502.2,
+    546.5,
+    568.0
+   ]
+  }
+ ],
+ "versions": [
+  {
+   "name": "Grabación",
+   "tracks": {
+    "S": "soprano.mp3",
+    "A": "alto.mp3",
+    "T": "tenor.mp3",
+    "B": "bajo.mp3",
+    "ALL": "tutti.mp3"
+   },
+   "barTimes": [
+    0.14,
+    1.39,
+    2.63,
+    3.87,
+    5.11,
+    6.35,
+    7.6,
+    8.84,
+    10.08,
+    11.32,
+    12.56,
+    13.81,
+    15.05,
+    16.29,
+    17.53,
+    18.77,
+    20.02,
+    21.26,
+    22.5,
+    23.74,
+    24.98,
+    26.23,
+    27.47,
+    28.71,
+    29.95,
+    31.2,
+    32.44,
+    33.68,
+    34.92,
+    36.27,
+    38.06,
+    40.6
+   ],
+   "note": "Con todas las voces activas suena la grabación completa; se pueden escuchar hasta 2 voces separadas a la vez."
+  }
+ ]
+}
