@@ -10,7 +10,7 @@ Esta app sirve para ensayar música coral a cuatro voces (Soprano, Contralto, Te
 
 | Función | Detalle |
 |---|---|
-| 4 voces sincronizadas | Botones de silencio (M), solo (S) y volumen para cada voz. Siempre suena un solo audio: el coro completo, una voz sola o una mezcla calculada en el teléfono a partir de las cuatro voces (sin desfases ni tirones) |
+| 4 voces sincronizadas | Botones de silencio (M), solo (S) y volumen para cada voz |
 | “Mi voz” | Pone tu voz al frente y deja las demás suaves de fondo |
 | Partitura PDF | Zoom con botones o con dos dedos. Se puede desplazar en vertical y en horizontal |
 | Pantalla completa | Botón debajo del de seguimiento. La partitura ocupa toda la pantalla y los controles se ocultan a los 2 segundos; un toque los vuelve a mostrar |
