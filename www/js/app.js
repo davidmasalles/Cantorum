@@ -70,15 +70,16 @@ async function loadBundled() {
     return c ? c.songs.map(s => ({ ...s, source: 'bundled' })) : [];
   }
   try {
-    const entries = await (await fetch('songs/index.json')).json();
+    const fresh = { cache: 'no-cache' };   // siempre la lista más reciente (con copia si no hay internet)
+    const entries = await (await fetch('songs/index.json', fresh)).json();
     const lists = await Promise.all(entries.map(async e => {
       try {
         if (typeof e === 'string') {          // un canto: songs/<id>/song.json
-          const s = await (await fetch(`songs/${e}/song.json`)).json();
+          const s = await (await fetch(`songs/${e}/song.json`, fresh)).json();
           return [{ ...s, id: e, source: 'bundled' }];
         }
         if (e && e.catalog) {                 // muchos cantos: songs/<catálogo>/catalog.json
-          const c = await (await fetch(`songs/${e.catalog}/catalog.json`)).json();
+          const c = await (await fetch(`songs/${e.catalog}/catalog.json`, fresh)).json();
           return (c.songs || []).map(s => ({ base: e.catalog + '/', ...s, source: 'bundled' }));
         }
       } catch (err) { console.warn('No se pudo cargar', e, err); }

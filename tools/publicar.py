@@ -8,7 +8,7 @@
 
 Uso: python3 tools/publicar.py <versión>      (p. ej. 1.0.42)
 """
-import hashlib, json, os, shutil, sys, zipfile
+import hashlib, json, os, re, shutil, sys, zipfile
 
 version = sys.argv[1] if len(sys.argv) > 1 else '0.0.0'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -19,6 +19,21 @@ if os.path.exists(SITE):
 shutil.copytree(WWW, SITE)
 with open(os.path.join(SITE, 'js', 'version.js'), 'w') as f:
     f.write(f"// Versión del código de la app (generada al publicar).\nexport const APP_VERSION = '{version}';\n")
+
+# Marca de publicación en los nombres de los archivos de la app (?v=...), para que el iPhone
+# y los navegadores no sigan usando una copia vieja después de publicar.
+build = sys.argv[2] if len(sys.argv) > 2 else version
+idx = os.path.join(SITE, 'index.html')
+html = open(idx, encoding='utf-8').read()
+html = re.sub(r'(href|src)="((?:css|js)/[^"?]+)"', lambda m: f'{m.group(1)}="{m.group(2)}?v={build}"', html)
+open(idx, 'w', encoding='utf-8').write(html)
+IMPORT = re.compile(r"(from\s+')(\./[^'?]+\.js)(')")
+for n in os.listdir(os.path.join(SITE, 'js')):
+    if n.endswith('.js'):
+        p = os.path.join(SITE, 'js', n)
+        js = open(p, encoding='utf-8').read()
+        js = IMPORT.sub(lambda m: f'{m.group(1)}{m.group(2)}?v={build}{m.group(3)}', js)
+        open(p, 'w', encoding='utf-8').write(js)
 
 # huellas de los archivos de los cantos
 songs_dir = os.path.join(SITE, 'songs')
