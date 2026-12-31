@@ -1,12 +1,20 @@
-# Compila el APK de prueba de Cantorum en los servidores de GitHub.
-# Se ejecuta al subir cambios o a mano desde la pestaña "Actions" → "APK de Android" → "Run workflow".
-# El APK queda para descargar en la ejecución, en la sección "Artifacts".
+# Compila el APK de Cantorum en los servidores de GitHub.
+# El APK lleva solo la app (sin cantos): los cantos se descargan desde GitHub Pages y el código de
+# la app se actualiza solo (actualización interna). Por eso solo se recompila cuando cambia algo
+# nativo (proyecto Android, complementos, configuración, íconos) o a mano desde "Actions" → "Run workflow".
 name: APK de Android
 
 on:
   workflow_dispatch:
   push:
     branches: [main, master]
+    paths:
+      - 'android/**'
+      - 'assets/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/android-apk.yml'
 
 permissions:
   contents: write
@@ -16,6 +24,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Versión de la app (la misma que publica GitHub Pages)
+        run: |
+          V="1.0.$(git rev-list --count HEAD -- www ':(exclude)www/songs')"
+          printf "// Versión del código de la app (generada al compilar).\nexport const APP_VERSION = '%s';\n" "$V" > www/js/version.js
+          echo "VERSION=$V" >> "$GITHUB_ENV"
 
       - uses: actions/setup-node@v4
         with:
@@ -30,8 +46,10 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Copiar la app web al proyecto Android
-        run: npx cap sync android
+      - name: Copiar la app web al proyecto Android (sin los cantos)
+        run: |
+          npx cap sync android
+          rm -rf android/app/src/main/assets/public/songs
 
       - name: Compilar APK
         working-directory: android
@@ -55,6 +73,6 @@ jobs:
         with:
           tag_name: apk-${{ github.run_number }}
           name: Cantorum APK ${{ github.run_number }}
-          body: APK de prueba para Android. Descarga directa del último:\nhttps://github.com/${{ github.repository }}/releases/latest/download/Cantorum.apk
+          body: "Cantorum para Android (versión de la app ${{ env.VERSION }}). Los cantos se descargan desde la app. Descarga directa del último: https://github.com/${{ github.repository }}/releases/latest/download/Cantorum.apk"
           files: Cantorum.apk
           make_latest: true

@@ -250,3 +250,17 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
   .player { padding-left: max(14px, calc(50% - 330px)); padding-right: max(14px, calc(50% - 330px)); }
   .list, .form { padding-left: max(16px, calc(50% - 320px)); padding-right: max(16px, calc(50% - 320px)); }
 }
+
+/* ---------- Descargas ---------- */
+.home-head h1 { position: relative; }
+.home-head .dl-btn { margin-left: auto; color: var(--gold); background: var(--surface); border: 1px solid var(--line); }
+.dl-row { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+.dl-row .dl-meta { flex: 1; min-width: 0; }
+.dl-row .dl-meta b { display: block; font: 600 16px var(--serif); }
+.dl-row .dl-meta small { color: var(--muted); font-size: 12px; }
+.dl-row .chip { flex: none; padding: 9px 14px; }
+#dlbar { position: fixed; left: 12px; right: 12px; bottom: calc(var(--safe-bottom) + 12px); z-index: 30; background: #f3ede4; color: #14110f; border-radius: 12px; padding: 9px 12px 10px; box-shadow: 0 8px 24px rgba(0,0,0,.4); font-size: 13px; font-weight: 600; }
+#dlbar .track { height: 5px; border-radius: 3px; background: #d8cdbd; margin-top: 6px; overflow: hidden; }
+#dlbar .fill { height: 100%; width: 0; background: var(--gold); transition: width .25s; }
+.update-banner { display: flex; align-items: center; gap: 10px; margin: 8px 6px 0; padding: 10px 12px; border-radius: 12px; background: var(--gold-soft); color: var(--gold); font-size: 13px; font-weight: 600; }
+.update-banner span { flex: 1; }

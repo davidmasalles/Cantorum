@@ -1,5 +1,7 @@
-# Publica la carpeta www/ en GitHub Pages: https://<tu-usuario>.github.io/<repositorio>/
-# Desde esa dirección, en Safari del iPhone: Compartir → "Agregar a inicio".
+# Publica Cantorum en GitHub Pages: https://<tu-usuario>.github.io/<repositorio>/
+# - Versión web (Safari en iPhone: Compartir → "Agregar a inicio").
+# - Origen de las descargas de cantos de la app instalada (songs/ + songs/manifest.json).
+# - Actualización interna de la app (app/version.json + app/bundle-<versión>.zip).
 # Requisito (una sola vez): Settings → Pages → Source: "GitHub Actions".
 name: Publicar en GitHub Pages
 
@@ -25,9 +27,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Versión de la app (número de cambios en el código, sin contar los cantos)
+        run: echo "VERSION=1.0.$(git rev-list --count HEAD -- www ':(exclude)www/songs')" >> "$GITHUB_ENV"
+
+      - name: Preparar el sitio, la lista de archivos y el paquete de actualización
+        run: python3 tools/publicar.py "$VERSION"
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: www
+          path: site
       - id: deployment
         uses: actions/deploy-pages@v4

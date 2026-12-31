@@ -2,6 +2,9 @@
 import * as db from './db.js';
 import { MultiPlayer, noteLabel } from './player.js';
 import { ScoreView, preloadPdfEngine } from './score.js';
+import * as store from './store.js';
+import * as upd from './updater.js';
+const NATIVE = store.isNative();
 
 const VOICES = [
   { id: 'S', name: 'Soprano' },
@@ -55,12 +58,17 @@ const ICON = {
   follow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>',
   fs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   fsExit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>',
   chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
 };
 
 // ---------- fuente de cantos (incluidos + del usuario) ----------
 const objectUrls = new Set();
 async function loadBundled() {
+  if (NATIVE) {
+    const c = store.cachedCatalog() || (await store.refreshCatalog()).catalog;
+    return c ? c.songs.map(s => ({ ...s, source: 'bundled' })) : [];
+  }
   try {
     const entries = await (await fetch('songs/index.json')).json();
     const lists = await Promise.all(entries.map(async e => {
@@ -96,12 +104,13 @@ async function findSong(id) {
 }
 async function resolveUrl(song, ref) {
   if (!ref) return null;
-  if (song.source === 'bundled') return `songs/${song.base || song.id + '/'}${ref}`;
+  if (song.source === 'bundled') return NATIVE ? store.mediaUrl(store.pathOf(song, ref)) : `songs/${song.base || song.id + '/'}${ref}`;
   const blob = await db.getFileBlob(ref);
   if (!blob) return null;
   const url = URL.createObjectURL(blob); objectUrls.add(url); return url;
 }
 async function loadScoreData(song) {
+  if (song.source === 'bundled' && NATIVE) return store.mediaBytes(store.pathOf(song, song.score));
   if (song.source === 'bundled') return new Uint8Array(await (await fetch(`songs/${song.base || song.id + '/'}${song.score}`)).arrayBuffer());
   const blob = await db.getFileBlob(song.score);
   return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
@@ -152,9 +161,11 @@ async function showHome() {
   const el = h(`<div class="screen">
     <div class="list home">
       <div class="library-head home-head">
-        <h1><img class="mark" src="icons/logo-mark.png" alt="">Cantorum</h1>
+        <h1><img class="mark" src="icons/logo-mark.png" alt="">Cantorum
+          ${NATIVE ? `<button class="icon-btn dl-btn" data-dl aria-label="Descargas">${ICON.download}</button>` : ''}</h1>
         <p>Práctica coral: canto gregoriano y polifonía sacra.</p>
       </div>
+      <div class="update-banner" hidden></div>
       <div class="sections"></div>
       <div class="foot">${CREDITS}</div>
     </div>
@@ -163,12 +174,21 @@ async function showHome() {
   const { bundled, user } = await loadAllSongs();
   const all = [...bundled, ...user];
   const box = el.querySelector('.sections');
+  const dlb = el.querySelector('[data-dl]'); if (dlb) dlb.onclick = () => openDownloads();
+  showUpdateBanner(el.querySelector('.update-banner'));
   box.innerHTML = SECTIONS.map(sec => {
-    const n = all.filter(s => sectionOf(s) === sec.id).length;
+    const songs = all.filter(s => sectionOf(s) === sec.id);
+    const n = songs.length;
+    let st = '';
+    if (NATIVE && n) {
+      const bundledSongs = songs.filter(s => s.source === 'bundled');
+      const ss = store.sectionStatus(bundledSongs);
+      st = !bundledSongs.length ? '' : ss.complete ? ' · ✓ en el teléfono' : store.downloadedSections().includes(sec.id) ? ` · faltan ${store.fmtMB(ss.missing)}` : ` · ${store.fmtMB(ss.total)} para descargar`;
+    }
     return `<button class="section-card" data-s="${sec.id}">
       <img src="${sec.img}" alt="" style="object-position:${sec.pos}" loading="eager">
       <span class="sc-text"><span class="sc-title">${esc(sec.name)}</span>
-      <span class="sc-sub">${esc(sec.sub)} · ${n ? n + (n === 1 ? ' canto' : ' cantos') : 'próximamente'}</span></span>
+      <span class="sc-sub">${esc(sec.sub)} · ${n ? n + (n === 1 ? ' canto' : ' cantos') : 'próximamente'}${st}</span></span>
     </button>`;
   }).join('');
   box.querySelectorAll('.section-card').forEach(c => c.onclick = () => go('/s/' + c.dataset.s));
@@ -589,7 +609,9 @@ async function showSong(id) {
     if (!tracks.length) toast('Este canto no tiene audios todavía');
     await player.load(tracks);
     const failed = player.voices.filter(x => !x.ok).map(x => x.id);
-    if (failed.length) toast(`No se pudo abrir el audio de: ${failed.join(', ')}`);
+    if (failed.length && NATIVE && song.source === 'bundled' && !store.isSongDownloaded(song))
+      toast('Este canto no está en el teléfono. Conéctate a internet o descárgalo en «Descargas».', 4200);
+    else if (failed.length) toast(`No se pudo abrir el audio de: ${failed.join(', ')}`);
     if (prefs.focus && prefs.focus !== '-' && player.voice(prefs.focus)) player.focus(prefs.focus);
     setRate(prefs.rate || 1);
     renderMixer();
@@ -650,6 +672,86 @@ async function showSong(id) {
   await scorePromise;
   score._userScrollAt = 0;
   if (barTimes) score.showBar(barAt(player.currentTime), true);
+}
+
+// ---------- descargas (solo en la app instalada) ----------
+let dlState = null;   // {label, done, total}
+function progressBar() {
+  let bar = document.getElementById('dlbar');
+  if (!dlState) { if (bar) bar.remove(); return; }
+  if (!bar) { bar = h('<div id="dlbar"><div class="t"></div><div class="track"><div class="fill"></div></div></div>'); document.body.append(bar); }
+  const pct = dlState.total ? Math.round(dlState.done / dlState.total * 100) : 0;
+  bar.querySelector('.t').textContent = `${dlState.label} · ${pct} %`;
+  bar.querySelector('.fill').style.width = pct + '%';
+}
+async function downloadSections(ids, label) {
+  const { bundled } = await loadAllSongs();
+  const songs = bundled.filter(s => ids.includes(sectionOf(s)));
+  ids.forEach(id => store.setSectionDownloaded(id, true));
+  dlState = { label, done: 0, total: 0 }; progressBar();
+  const r = await store.downloadSongs(songs, (done, total) => { dlState = { label, done, total }; progressBar(); });
+  dlState = null; progressBar();
+  if (r.failed) toast(`No se pudieron bajar ${r.failed} archivos. Se reintentará la próxima vez.`, 3500);
+  else if (r.files) toast('Cantos guardados en el teléfono: ya funcionan sin internet.');
+  if (location.hash === '' || location.hash === '#/' || location.hash.startsWith('#/s/')) route();
+  return r;
+}
+async function openDownloads(first = false) {
+  const { bundled } = await loadAllSongs();
+  const rows = SECTIONS.map(sec => {
+    const songs = bundled.filter(s => sectionOf(s) === sec.id);
+    return { sec, songs, st: store.sectionStatus(songs), on: store.downloadedSections().includes(sec.id) };
+  }).filter(r => r.songs.length);
+  const c = h(`<div><h3>${first ? 'Descargar los cantos' : 'Descargas'}</h3>
+    <p>${first ? 'Elige qué secciones guardar en el teléfono. Así funcionan sin internet, y los cantos nuevos de esas secciones se bajan solos cada vez que abras la app con conexión.' : 'Las secciones guardadas funcionan sin internet y reciben solas los cantos nuevos.'}</p>
+    ${rows.map(r => `<div class="dl-row" data-s="${r.sec.id}">
+      <div class="dl-meta"><b>${esc(r.sec.name)}</b><small>${r.songs.length} cantos · ${store.fmtMB(r.st.total)}${r.st.complete ? ' · ✓ guardada' : r.on ? ` · faltan ${store.fmtMB(r.st.missing)}` : ''}</small></div>
+      ${r.st.complete ? `<button class="chip" data-del>Borrar</button>` : `<button class="chip on" data-get>${r.on ? 'Completar' : 'Descargar'}</button>`}
+    </div>`).join('')}
+    ${rows.some(r => !r.st.complete) ? `<button class="primary" data-all>Descargar todo (${store.fmtMB(rows.reduce((a, r) => a + r.st.missing, 0))})</button>` : ''}
+    ${first ? '<button class="opt" data-later style="justify-content:center">Ahora no</button>' : ''}
+    <p class="hint" style="text-align:center;margin-top:14px">Versión de la app ${esc(upd.appVersion)}</p></div>`);
+  c.querySelectorAll('.dl-row').forEach(row => {
+    const id = row.dataset.s, r = rows.find(x => x.sec.id === id);
+    const get = row.querySelector('[data-get]'), del = row.querySelector('[data-del]');
+    if (get) get.onclick = () => { closeSheet(); store.setAskedDownload(); downloadSections([id], `Descargando ${r.sec.name}`); };
+    if (del) del.onclick = async () => {
+      closeSheet();
+      if (await confirmSheet(`¿Borrar ${r.sec.name} del teléfono?`, 'Se liberará espacio. Podrás volver a descargarla cuando quieras; sin internet no se podrá abrir.', 'Borrar', true)) {
+        store.setSectionDownloaded(id, false); await store.removeSongs(r.songs); toast('Sección borrada del teléfono'); route();
+      }
+    };
+  });
+  const all = c.querySelector('[data-all]');
+  if (all) all.onclick = () => { closeSheet(); store.setAskedDownload(); downloadSections(rows.map(r => r.sec.id), 'Descargando cantos'); };
+  const later = c.querySelector('[data-later]');
+  if (later) later.onclick = () => { store.setAskedDownload(); closeSheet(); };
+  openSheet(c);
+}
+let updateReady = null;
+function showUpdateBanner(box) {
+  if (!box || !updateReady) return;
+  box.hidden = false;
+  box.innerHTML = `<span>Hay una versión nueva de Cantorum (${esc(updateReady)}).</span><button class="chip on" data-apply>Reiniciar</button>`;
+  box.querySelector('[data-apply]').onclick = () => upd.applyNow();
+}
+/** Al abrir la app instalada: catálogo al día, cantos nuevos de las secciones guardadas y versión nueva de la app. */
+async function nativeStartup(refreshed) {
+  await store.pruneOrphans().catch(() => {});
+  if (!store.askedDownload()) { if (refreshed.catalog) openDownloads(true); }
+  else if (refreshed.online) {
+    const ids = store.downloadedSections();
+    const { bundled } = await loadAllSongs();
+    const pending = bundled.filter(s => ids.includes(sectionOf(s)) && !store.isSongDownloaded(s));
+    if (pending.length) downloadSections(ids, pending.length === 1 ? `Bajando «${pending[0].title}»` : `Bajando ${pending.length} cantos nuevos`);
+  } else if (!refreshed.catalog) toast('Conéctate a internet para descargar los cantos por primera vez.', 4500);
+  if (refreshed.online) {
+    const v = await upd.checkForUpdate();
+    if (v) {
+      updateReady = v; showUpdateBanner(document.querySelector('.update-banner'));
+      if (!document.querySelector('.sheet')) toast('Actualización de Cantorum lista: se aplicará al reabrir la app.', 4000);
+    }
+  }
 }
 
 // ---------- preferencias por canto (localStorage) ----------
@@ -798,7 +900,10 @@ const SPLASH_MS = 5000;
 async function boot() {
   const t0 = performance.now();
   const splash = document.getElementById('splash');
+  if (NATIVE) upd.markAppReady();
+  const refreshing = NATIVE ? store.refreshCatalog() : Promise.resolve(null);
   const preload = Promise.allSettled([
+    refreshing,
     loadAllSongs(),
     preloadPdfEngine(),
     ...SECTIONS.map(x => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = x.img; })),
@@ -806,10 +911,9 @@ async function boot() {
   route();
   await preload;
   const wait = Math.max(0, SPLASH_MS - (performance.now() - t0));
-  setTimeout(() => {
-    if (!splash) return;
-    splash.classList.add('hide');
-    setTimeout(() => splash.remove(), 700);
+  setTimeout(async () => {
+    if (splash) { splash.classList.add('hide'); setTimeout(() => splash.remove(), 700); }
+    if (NATIVE) { route(); nativeStartup(await refreshing); }
   }, wait);
 }
 boot();

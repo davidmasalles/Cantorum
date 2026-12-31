@@ -114,6 +114,25 @@ En Xcode:
 
 Se abre a pantalla completa con su ícono, como una app. Los cantos que agregues quedan guardados en el teléfono. Diferencias con la app nativa: necesita internet y el audio puede detenerse al bloquear la pantalla.
 
+## Cantos descargables y actualización interna (app instalada)
+
+El APK **no lleva los cantos**: pesa unos pocos MB.
+
+- **Cantos:** al abrir la app con internet se descarga el catálogo desde GitHub Pages
+  (`https://davidmasalles.github.io/Cantorum/songs/`). La primera vez la app pregunta qué secciones
+  guardar en el teléfono. Lo guardado funciona **sin internet**. Cada vez que se abre con conexión,
+  la app baja sola los cantos nuevos o cambiados de las secciones guardadas: para eso usa
+  `songs/manifest.json`, con el tamaño y la huella de cada archivo, que genera `tools/publicar.py` al publicar.
+  El botón de descarga de la pantalla principal permite descargar o borrar cada sección.
+- **Código de la app:** se actualiza solo con `@capgo/capacitor-updater` en modo propio (sin servidor
+  de Capgo ni estadísticas). Cada publicación deja en `app/` un paquete con la app sin los cantos y un `version.json`.
+  Al abrirse, la app descarga la versión nueva y la aplica al reabrirla, o al tocar **Reiniciar** en el aviso.
+  La versión es `1.0.<número de cambios en www/ sin contar los cantos>`.
+- **Cuándo hace falta un APK nuevo:** solo si cambia algo nativo, como el proyecto Android, los complementos,
+  los permisos o el ícono. La receta `android-apk.yml` solo se ejecuta en esos casos o a mano.
+- **Para agregar un canto:** súbelo a `www/songs/` y súmalo a `index.json`. Al publicarse en Pages, aparece en
+  todos los teléfonos la próxima vez que abran la app con internet.
+
 ## APK de prueba para Android (sin instalar nada)
 
 El proyecto incluye `.github/workflows/android-apk.yml`, que compila el APK en los servidores de GitHub:
