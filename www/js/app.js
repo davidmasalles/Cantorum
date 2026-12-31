@@ -157,7 +157,7 @@ function confirmSheet(title, text, okLabel, danger = false) {
 }
 
 // ================= BIBLIOTECA =================
-const CREDITS = `“O magnum mysterium”: edición de James Gibb.<br>Audios y partituras de “Adoremus in aeternum”, “Ave Maria” y “Alleluia” (Guerrero), y audios de la «Missa Beata Mater»: ccwatershed.org.<br>“Iesu dulcis memoria”, “Iesu rex admirabilis” y «Missa Beata Mater»: ediciones de Nancho Álvarez (tomasluisdevictoria.org).`;
+const CREDITS = `“O magnum mysterium”: edición de James Gibb.<br>Audios y partituras de “Adoremus in aeternum”, “Ave Maria”, “Alleluia” (Guerrero) y el himno “Stabat Mater”, y audios de la «Missa Beata Mater»: ccwatershed.org.<br>“Iesu dulcis memoria”, “Iesu rex admirabilis” y «Missa Beata Mater»: ediciones de Nancho Álvarez (tomasluisdevictoria.org).`;
 
 async function showHome() {
   const el = h(`<div class="screen">
@@ -322,7 +322,7 @@ async function showSong(id) {
   q('.score-area').append(zoomCtl);
 
   const score = new ScoreView(scroller, {
-    onBarTap: i => { if (barTimes) { player.seek(barTimes[i] + 0.01); updateUI(); } },
+    onBarTap: i => { if (barTimes) { const k = timelineBar(i); if (barTimes[k] != null) { player.seek(barTimes[k] + 0.01); updateUI(); } } },
     // En pantalla completa, con los controles ocultos, un toque solo los muestra (no salta de compás)
     onTap: () => {
       if (!fullscreen) return true;
@@ -337,7 +337,7 @@ async function showSong(id) {
     score.follow = !score.follow; e.currentTarget.classList.toggle('on', score.follow);
     savePrefs(song.id, { follow: score.follow });
     toast(score.follow ? 'La partitura seguirá el compás que suena' : 'Seguimiento desactivado');
-    if (score.follow) { score._userScrollAt = 0; score.showBar(barAt(player.currentTime), true); }
+    if (score.follow) { score._userScrollAt = 0; score.showBar(scoreBar(barAt(player.currentTime)), true); }
   };
 
   // ---- Pantalla completa ----
@@ -443,6 +443,26 @@ async function showSong(id) {
   const barCount = () => barTimes ? barTimes.length - 1 : 0;
   // número del primer compás según la partitura (p. ej. 3 si la edición empieza a contar antes)
   const bar1 = Number.isInteger(song.firstBar) ? song.firstBar : 1;
+  // barMap: para cantos con estrofas que repiten la misma música (p. ej. un himno), cada compás
+  // del audio dice qué compás de la partitura se resalta; así en la 2.ª estrofa vuelve al inicio.
+  const bmap = Array.isArray(song.barMap) ? song.barMap : null;
+  const scoreBar = k => bmap ? (bmap[k] ?? k) : k;
+  const passOf = k => { let p = 1; if (bmap) for (let j = 1; j <= k && j < bmap.length; j++) if (bmap[j] < bmap[j - 1]) p++; return p; };
+  const passes = bmap ? passOf(bmap.length - 1) : 1;
+  const scoreBars = () => bmap ? Math.max(...bmap) + 1 : barCount();
+  const barLabel = b => (passes > 1 ? `Estrofa ${passOf(b)} · ` : 'Comp. ') + `${scoreBar(b) + bar1}/${scoreBars() + bar1 - 1}`;
+  const barNum = b => scoreBar(b) + bar1;
+  /** Compás del audio que corresponde a un compás tocado en la partitura (en la estrofa que suena). */
+  const timelineBar = i => {
+    if (!bmap) return i;
+    const cur = passOf(Math.max(0, barAt(player.currentTime)));
+    let k = -1;
+    for (let j = 0, p = 1; j < bmap.length; j++) {
+      if (j > 0 && bmap[j] < bmap[j - 1]) p++;
+      if (bmap[j] === i) { if (k < 0) k = j; if (p === cur) { k = j; break; } }
+    }
+    return k < 0 ? i : k;
+  };
   function barAt(t) {
     if (!barTimes) return -1;
     let lo = 0, hi = barTimes.length - 2;
@@ -460,8 +480,8 @@ async function showSong(id) {
     timeEl.textContent = `${fmt(t)} / ${fmt(d)}`;
     if (barTimes) {
       const b = barAt(t);
-      barEl.textContent = `Comp. ${b + bar1}/${barCount() + bar1 - 1}`;
-      score.showBar(b, score.follow && player.playing);
+      barEl.textContent = barLabel(b);
+      score.showBar(scoreBar(b), score.follow && player.playing);
     } else barEl.textContent = fmt(t);
   }
   player.addEventListener('time', updateUI);
@@ -472,10 +492,10 @@ async function showSong(id) {
     playBtn.setAttribute('aria-label', player.playing ? 'Pausa' : 'Reproducir');
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = player.playing ? 'playing' : 'paused';
     // Al empezar a sonar, lleva la partitura al compás actual
-    if (player.playing && barTimes && score.follow) { score._userScrollAt = 0; score._placeHighlight(barAt(player.currentTime), true); }
+    if (player.playing && barTimes && score.follow) { score._userScrollAt = 0; score._placeHighlight(scoreBar(barAt(player.currentTime)), true); }
   });
-  seek.addEventListener('input', () => { seeking = true; const t = seek.value / 1000 * (player.duration || 0); timeEl.textContent = `${fmt(t)} / ${fmt(player.duration)}`; if (barTimes) barEl.textContent = `Comp. ${barAt(t) + bar1}/${barCount() + bar1 - 1}`; });
-  seek.addEventListener('change', () => { seeking = false; player.seek(seek.value / 1000 * (player.duration || 0)); score._userScrollAt = 0; score.showBar(barAt(player.currentTime), true); });
+  seek.addEventListener('input', () => { seeking = true; const t = seek.value / 1000 * (player.duration || 0); timeEl.textContent = `${fmt(t)} / ${fmt(player.duration)}`; if (barTimes) barEl.textContent = barLabel(barAt(t)); });
+  seek.addEventListener('change', () => { seeking = false; player.seek(seek.value / 1000 * (player.duration || 0)); score._userScrollAt = 0; score.showBar(scoreBar(barAt(player.currentTime)), true); });
   playBtn.onclick = () => player.toggle();
 
   const step = dir => {
@@ -485,7 +505,7 @@ async function showSong(id) {
       if (dir < 0 && t - barTimes[b] > 0.8 * player.rate) { /* volver al inicio del compás actual */ }
       else b = Math.max(0, Math.min(barCount() - 1, b + dir));
       player.seek(barTimes[b] + 0.01);
-      score._userScrollAt = 0; score.showBar(b, true);
+      score._userScrollAt = 0; score.showBar(scoreBar(b), true);
     } else player.seek(t + dir * 5);
   };
   q('[data-prev]').onclick = () => step(-1);
@@ -510,12 +530,12 @@ async function showSong(id) {
     if (loopState === 0) {
       loopA = barTimes ? barAt(t) : t; loopState = 1;
       loopBtn.classList.add('on'); loopLabel.textContent = 'Fin?';
-      toast(barTimes ? `Inicio del bucle: compás ${loopA + bar1}. Toca otra vez en el compás final.` : `Inicio del bucle: ${fmt(t)}. Toca otra vez para marcar el final.`, 3200);
+      toast(barTimes ? `Inicio del bucle: compás ${barNum(loopA)}. Toca otra vez en el compás final.` : `Inicio del bucle: ${fmt(t)}. Toca otra vez para marcar el final.`, 3200);
     } else if (loopState === 1) {
       let start, end, label;
       if (barTimes) {
         let a = loopA, b = barAt(t); if (b < a) [a, b] = [b, a];
-        start = barTimes[a]; end = barTimes[b + 1] ?? player.duration; label = `${a + bar1}–${b + bar1}`;
+        start = barTimes[a]; end = barTimes[b + 1] ?? player.duration; label = `${barNum(a)}–${barNum(b)}`;
         score.setLoopBars(a, b);
       } else { start = Math.min(loopA, t); end = Math.max(loopA, t); if (end - start < 1) end = start + 4; label = `${fmt(start)}`; }
       player.setLoop(start, end); loopState = 2; loopLabel.textContent = label;
@@ -676,7 +696,7 @@ async function showSong(id) {
   player.seek(0); updateUI();
   await scorePromise;
   score._userScrollAt = 0;
-  if (barTimes) score.showBar(barAt(player.currentTime), true);
+  if (barTimes) score.showBar(scoreBar(barAt(player.currentTime)), true);
 }
 
 // ---------- descargas (solo en la app instalada) ----------
