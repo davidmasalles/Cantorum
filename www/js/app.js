@@ -59,6 +59,7 @@ const ICON = {
   follow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>',
   fs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   fsExit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+  qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>',
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>',
   chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
 };
@@ -159,12 +160,38 @@ function confirmSheet(title, text, okLabel, danger = false) {
 // ================= BIBLIOTECA =================
 const CREDITS = `“O magnum mysterium”: edición de James Gibb.<br>Audios y partituras de “Adoremus in aeternum”, “Ave Maria”, “Alleluia” (Guerrero) y el himno “Stabat Mater”, y audios de la «Missa Beata Mater»: ccwatershed.org.<br>“Iesu dulcis memoria”, “Iesu rex admirabilis” y «Missa Beata Mater»: ediciones de Nancho Álvarez (tomasluisdevictoria.org).`;
 
+const WEB_URL = 'https://davidmasalles.github.io/Cantorum/';
+
+/** Código QR en grande para compartir la versión web de la app. Se cierra al tocar. */
+function openShareQR() {
+  const ov = h(`<div class="qr-full" role="dialog" aria-label="Código QR de Cantorum">
+    <div class="qr-card">
+      <div class="qr-code"><img src="img/qr-web.svg" alt="Código QR de la versión web"><img class="qr-logo" src="icons/icon-192.png" alt=""></div>
+      <div class="qr-title">Cantorum</div>
+      <div class="qr-url">${WEB_URL.replace('https://', '')}</div>
+    </div>
+    <p class="qr-hint">Escanea con la cámara para abrir la versión web.</p>
+    <button class="qr-share" data-share>Compartir enlace</button>
+    <button class="qr-close" aria-label="Cerrar">${ICON.close || '✕'}</button>
+  </div>`);
+  const close = () => ov.remove();
+  ov.onclick = e => { if (!e.target.closest('[data-share]')) close(); };
+  ov.querySelector('[data-share]').onclick = async e => {
+    e.stopPropagation();
+    try {
+      if (navigator.share) await navigator.share({ title: 'Cantorum', text: 'Cantorum: práctica coral', url: WEB_URL });
+      else { await navigator.clipboard.writeText(WEB_URL); toast('Enlace copiado'); }
+    } catch (_) {}
+  };
+  document.body.appendChild(ov);
+}
+
 async function showHome() {
   const el = h(`<div class="screen">
     <div class="list home">
       <div class="library-head home-head">
         <h1><img class="mark" src="icons/logo-mark.png" alt="">Cantorum
-          ${NATIVE ? `<button class="icon-btn dl-btn" data-dl aria-label="Descargas">${ICON.download}</button>` : ''}</h1>
+          <span class="head-btns">${NATIVE ? `<button class="icon-btn dl-btn" data-dl aria-label="Descargas">${ICON.download}</button>` : ''}<button class="icon-btn dl-btn" data-qr aria-label="Compartir la app (código QR)">${ICON.qr}</button></span></h1>
         <p>Práctica coral: canto gregoriano y polifonía sacra.</p>
       </div>
       <div class="update-banner" hidden></div>
@@ -177,6 +204,7 @@ async function showHome() {
   const all = [...bundled, ...user];
   const box = el.querySelector('.sections');
   const dlb = el.querySelector('[data-dl]'); if (dlb) dlb.onclick = () => openDownloads();
+  el.querySelector('[data-qr]').onclick = openShareQR;
   showUpdateBanner(el.querySelector('.update-banner'));
   box.innerHTML = SECTIONS.map(sec => {
     const songs = all.filter(s => sectionOf(s) === sec.id);
