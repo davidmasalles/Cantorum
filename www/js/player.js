@@ -1,20 +1,24 @@
 // Reproductor multipista sincronizado (S, A, T, B).
+// Con todas las voces activas suena solo el audio del coro completo; separadas, como máximo 2 a la vez.
 // Usa un <audio> por voz (permite cambiar velocidad sin cambiar el tono) enrutado
 // por Web Audio para controlar el volumen de cada voz (en iOS el volumen de <audio> es de solo lectura).
 
 const DRIFT_LIMIT = 0.07; // segundos de desfase tolerados entre voces
+const MAX_SEPARATE = 2;   // voces separadas que pueden sonar a la vez (con más se traba en algunos teléfonos)
 
 export class MultiPlayer extends EventTarget {
   constructor() {
     super();
     this.voices = [];
-    this.master = null;
     this.ctx = null;          // AudioContext, false si no disponible
     this.rate = 1;
     this.playing = false;
     this.loop = null;         // {start, end} en segundos
     this._raf = 0;
     this._lastSync = 0;
+    this._pos = 0;
+    this.focusId = null;
+    this.focusOthers = 0.3;
   }
 
   /** tracks: [{id:'S', url:'...'}] */
@@ -38,9 +42,9 @@ export class MultiPlayer extends EventTarget {
       setTimeout(() => done(v.el.readyState >= 1), 15000);
     })));
     const ok = this.voices.filter(v => v.ok);
-    this.master = ok.reduce((a, b) => (!a || (b.el.duration || 0) > (a.el.duration || 0) ? b : a), null);
-    this.duration = this.master ? this.master.el.duration : 0;
-    if (this.master) this.master.el.addEventListener('ended', () => this._onEnded());
+    this.duration = ok.reduce((a, v) => Math.max(a, v.el.duration || 0), 0);
+    this._pos = 0; this.focusId = null;
+    for (const v of ok) v.el.addEventListener('ended', () => { if (this.playing && (v === this._lead() || !this._lead())) this._onEnded(); });
     if (this.ctx) this._wire();
     this._applyGains();
     this._emit('ready');
@@ -54,7 +58,6 @@ export class MultiPlayer extends EventTarget {
       try { v.src && v.src.disconnect(); v.gain && v.gain.disconnect(); } catch (_) {}
     }
     this.voices = [];
-    this.master = null;
     this.loop = null;
   }
 
@@ -86,25 +89,50 @@ export class MultiPlayer extends EventTarget {
     this._applyGains();
   }
 
-  /** true cuando las 4 voces suenan juntas sin cambios: entonces se usa la pista de mezcla. */
+  get mix() { return this.voices.find(v => v.isMix && v.ok); }
+  voice(id) { return this.voices.find(v => v.id === id); }
+  get parts() { return this.voices.filter(v => !v.isMix); }
+
+  /** Voces que se oyen según solo/silencio. */
+  _audible() {
+    const ind = this.parts.filter(v => v.ok);
+    const anySolo = ind.some(v => v.solo);
+    return ind.filter(v => anySolo ? v.solo : !v.mute);
+  }
+
+  /** true cuando suena el audio del coro completo (todas las voces activas). */
   get together() {
-    const mix = this.voices.find(v => v.isMix && v.ok);
-    const ind = this.voices.filter(v => !v.isMix && v.ok);
-    if (!mix) return false;
+    if (!this.mix || this.focusId) return false;
+    const ind = this.parts.filter(v => v.ok);
     if (!ind.length) return true;
-    return ind.every(v => !v.solo && !v.mute && Math.abs(v.vol - ind[0].vol) < 0.01);
+    const aud = this._audible();
+    return aud.length === ind.length || aud.length > MAX_SEPARATE;
+  }
+
+  /** Volumen de cada audio. Solo suenan los que tienen volumen: el coro completo,
+   *  hasta 2 voces separadas, o "mi voz" (coro bajo + mi voz). */
+  _plan() {
+    const plan = new Map();
+    const ind = this.parts.filter(v => v.ok);
+    const mix = this.mix;
+    if (this.together) {
+      const level = ind.length ? ind.reduce((a, v) => a + v.vol, 0) / ind.length : 0.9;
+      plan.set(mix, level);
+    } else if (this.focusId && mix && this.voice(this.focusId)) {
+      plan.set(mix, this.focusOthers);
+      plan.set(this.voice(this.focusId), 1);
+    } else {
+      for (const v of this._audible()) plan.set(v, v.vol);
+    }
+    return plan;
   }
 
   _applyGains() {
-    const ind = this.voices.filter(v => !v.isMix);
-    const anySolo = ind.some(v => v.solo);
-    const together = this.together;
-    const level = ind.length ? ind[0].vol : 0.9;
+    const plan = this._plan();
+    const t = this.currentTime;
     for (const v of this.voices) {
-      let val;
-      if (v.isMix) val = together ? level : 0;
-      else if (together) val = 0;
-      else val = (anySolo ? v.solo : !v.mute) ? v.vol : 0;
+      const val = plan.get(v) || 0;
+      v.target = val;
       if (v.gain && this.ctx) {
         v.gain.gain.setTargetAtTime(val, this.ctx.currentTime, 0.015);
         v.el.muted = false; v.el.volume = 1;
@@ -113,42 +141,95 @@ export class MultiPlayer extends EventTarget {
         try { v.el.volume = Math.min(1, val); } catch (_) {}
       }
     }
+    if (this.playing) this._syncPlayback(t);
     this._emit('mix');
   }
 
-  voice(id) { return this.voices.find(v => v.id === id); }
-  get parts() { return this.voices.filter(v => !v.isMix); }
-  setVolume(id, vol) { const v = this.voice(id); if (v) { v.vol = vol; this._applyGains(); } }
-  toggleMute(id) { const v = this.voice(id); if (v) { v.mute = !v.mute; this._applyGains(); } }
-  toggleSolo(id) { const v = this.voice(id); if (v) { v.solo = !v.solo; this._applyGains(); } }
-  /** Deja solo una voz destacada y las demás bajas ("mi voz"). */
-  focus(id, others = 0.25) {
-    for (const v of this.parts) { v.solo = false; v.mute = false; v.vol = v.id === id ? 1 : others; }
-    this._applyGains();
-  }
-  resetMix() { for (const v of this.parts) { v.solo = false; v.mute = false; v.vol = 0.9; } this._applyGains(); }
-
-  get currentTime() { return this.master ? this.master.el.currentTime : 0; }
-
-  async play() {
-    if (!this.master) return;
-    this._ensureContext();
-    if (this.ctx && this.ctx.state === 'suspended') { try { await this.ctx.resume(); } catch (_) {} }
-    let t = this.currentTime;
-    if (this.master.el.ended || t >= this.duration - 0.05) t = this.loop ? this.loop.start : 0;
+  /** Arranca los audios que deben sonar y detiene (con un instante de margen) los demás. */
+  _syncPlayback(t) {
     for (const v of this.voices) {
       if (!v.ok) continue;
-      v.el.playbackRate = this.rate;
-      if (t < (v.el.duration || 0)) v.el.currentTime = t;
+      if (v.target > 0) {
+        if (v.el.paused && t < (v.el.duration || 0)) {
+          v.el.playbackRate = this.rate;
+          v.el.currentTime = t;
+          v.el.play().catch(e => console.warn(e));
+        }
+      } else if (!v.el.paused) {
+        setTimeout(() => { if (!(v.target > 0)) try { v.el.pause(); } catch (_) {} }, 400);
+      }
     }
-    await Promise.all(this.voices.filter(v => v.ok && t < (v.el.duration || 0)).map(v => v.el.play().catch(e => console.warn(e))));
+  }
+
+  /** Audio que marca el tiempo: el primero que está sonando. */
+  _lead() { return this.voices.find(v => v.ok && v.target > 0 && !v.el.paused) || null; }
+
+  setVolume(id, vol) { const v = this.voice(id); if (v) { v.vol = vol; this._applyGains(); } }
+
+  /** Silencia o activa varias voces. Devuelve 'ok', 'limit' (quedarían 3 o más separadas: no se aplica)
+   *  o 'all' (al activar quedarían 3 o más: se activan todas y suena el coro completo). */
+  setMute(ids, mute) {
+    const vs = ids.map(id => this.voice(id)).filter(Boolean);
+    if (!vs.length) return 'ok';
+    const prev = vs.map(v => v.mute);
+    vs.forEach(v => { v.mute = mute; });
+    const ind = this.parts.filter(v => v.ok);
+    const anySolo = ind.some(v => v.solo);
+    const n = this._audible().length;
+    let res = 'ok';
+    if (this.mix && !anySolo && n > MAX_SEPARATE && n < ind.length) {
+      if (mute) { vs.forEach((v, i) => { v.mute = prev[i]; }); return 'limit'; }
+      ind.forEach(v => { v.mute = false; }); res = 'all';
+    }
+    this.focusId = null;
+    this._applyGains();
+    return res;
+  }
+  toggleMute(id) { const v = this.voice(id); return v ? this.setMute([id], !v.mute) : 'ok'; }
+
+  /** Devuelve false si ya hay 2 voces en solo (no se permite una tercera). */
+  toggleSolo(id) {
+    const v = this.voice(id);
+    if (!v) return true;
+    if (!v.solo && this.parts.filter(p => p.solo).length >= MAX_SEPARATE) return false;
+    v.solo = !v.solo;
+    this.focusId = null;
+    this._applyGains();
+    return true;
+  }
+  /** "Mi voz": el coro completo bajo y mi voz destacada (solo 2 audios a la vez). */
+  focus(id, others = 0.3) {
+    for (const v of this.parts) { v.solo = false; v.mute = false; }
+    if (this.mix) { this.focusId = id; this.focusOthers = others; }
+    else { this.focusId = null; for (const v of this.parts) { v.solo = v.id === id; } }
+    this._applyGains();
+  }
+  resetMix() { for (const v of this.parts) { v.solo = false; v.mute = false; v.vol = 0.9; } this.focusId = null; this._applyGains(); }
+
+  get currentTime() {
+    const l = this.playing ? this._lead() : null;
+    return l ? l.el.currentTime : this._pos;
+  }
+
+  async play() {
+    if (!this.voices.some(v => v.ok)) return;
+    this._ensureContext();
+    if (this.ctx && this.ctx.state === 'suspended') { try { await this.ctx.resume(); } catch (_) {} }
+    let t = this._pos;
+    if (t >= this.duration - 0.05) t = this.loop ? this.loop.start : 0;
+    this._pos = t;
     this.playing = true;
+    const plan = this._plan();
+    const go = this.voices.filter(v => v.ok && (plan.get(v) || 0) > 0 && t < (v.el.duration || 0));
+    for (const v of go) { v.target = plan.get(v); v.el.playbackRate = this.rate; v.el.currentTime = t; }
+    await Promise.all(go.map(v => v.el.play().catch(e => console.warn(e))));
     this._emit('state');
     cancelAnimationFrame(this._raf);
     this._tick();
   }
 
   pause() {
+    if (this.playing) this._pos = this.currentTime;
     for (const v of this.voices) { try { v.el.pause(); } catch (_) {} }
     if (this.playing) { this.playing = false; this._emit('state'); }
     cancelAnimationFrame(this._raf);
@@ -159,8 +240,9 @@ export class MultiPlayer extends EventTarget {
 
   seek(t) {
     t = Math.max(0, Math.min(t, (this.duration || 0) - 0.05));
+    this._pos = t;
     for (const v of this.voices) {
-      if (!v.ok) continue;
+      if (!v.ok || !(v.target > 0)) continue;
       const d = v.el.duration || 0;
       if (t < d) {
         v.el.currentTime = t;
@@ -181,12 +263,13 @@ export class MultiPlayer extends EventTarget {
   _tick = () => {
     const t = this.currentTime;
     if (this.loop && t >= this.loop.end) this.seek(this.loop.start);
+    const lead = this._lead();
     const now = performance.now();
-    if (now - this._lastSync > 300) {
+    if (lead && now - this._lastSync > 300) {
       this._lastSync = now;
-      const mt = this.currentTime;
+      const mt = lead.el.currentTime;
       for (const v of this.voices) {
-        if (v === this.master || !v.ok || v.el.paused) continue;
+        if (v === lead || !v.ok || v.el.paused || !(v.target > 0)) continue;
         if (mt >= (v.el.duration || 0)) continue;
         if (Math.abs(v.el.currentTime - mt) > DRIFT_LIMIT) v.el.currentTime = mt;
       }
@@ -198,6 +281,7 @@ export class MultiPlayer extends EventTarget {
   _onEnded() {
     if (this.loop) { this.seek(this.loop.start); this.play(); return; }
     this.pause();
+    this._pos = this.duration;
     this._emit('ended');
   }
 

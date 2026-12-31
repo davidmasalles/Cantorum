@@ -14,6 +14,7 @@ const VOICES = [
 ];
 // Todas las pistas de voz posibles. A1 y A2 aparecen en el mezclador como un solo cuadro de Contralto.
 const TRACK_IDS = ['S', 'A', 'A1', 'A2', 'T', 'B'];
+const LIMIT_MSG = 'Puedes poner en solo hasta 2 voces a la vez. Quita el solo de una para elegir otra.';
 const TRACK_NAMES = { S: 'Soprano', A: 'Contralto', A1: 'Contralto 1', A2: 'Contralto 2', T: 'Tenor', B: 'Bajo' };
 const colorOf = id => `var(--${id[0]})`;
 const RATES = [0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1, 1.1, 1.25];
@@ -230,7 +231,9 @@ async function showSection(secId) {
   const card = s => {
     if (isChant(s)) return chantCard(s);
     const v = (s.versions && s.versions[0] && s.versions[0].tracks) || {};
-    const dots = VOICES.map(x => `<span class="dot ${v[x.id] || v[x.id + '1'] ? '' : 'off'}" style="background:var(--${x.id})">${x.id}</span>`).join('');
+    // solo las voces que tiene la pieza (sin íconos apagados de voces que no existen)
+    const present = VOICES.filter(x => v[x.id] || v[x.id + '1']);
+    const dots = (present.length ? present : VOICES).map(x => `<span class="dot ${present.length ? '' : 'off'}" style="background:var(--${x.id})">${x.id}</span>`).join('');
     const initial = (s.title || '?').trim()[0]?.toUpperCase() || '♪';
     return `<button class="song-card" data-id="${esc(s.id)}">
       <div class="glyph">${esc(initial)}</div>
@@ -410,7 +413,9 @@ async function showSong(id) {
       const split = col === 'A' && splitAlto();
       const toggleMute = () => {
         const target = !ids.every(id => player.voice(id)?.mute);
-        ids.forEach(id => { const pv = player.voice(id); if (pv && pv.mute !== target) player.toggleMute(id); });
+        const r = player.setMute(ids.filter(id => player.voice(id)), target);
+        if (r === 'limit') toast('Se pueden escuchar hasta 2 voces separadas a la vez. Usa S (solo) para elegirlas.', 3500);
+        else if (r === 'all') toast('Se activaron todas las voces: suena el coro completo.');
         renderMixer();
       };
       box.querySelector('[data-toggle]').onclick = toggleMute;
@@ -419,8 +424,8 @@ async function showSong(id) {
         if (split) {
           const other = altoSel === 'A1' ? 'A2' : 'A1';
           if (player.voice(other)?.solo) player.toggleSolo(other);
-          player.toggleSolo(altoSel);
-        } else player.toggleSolo(ids[0]);
+          if (!player.toggleSolo(altoSel)) toast(LIMIT_MSG, 3500);
+        } else if (!player.toggleSolo(ids[0])) toast(LIMIT_MSG, 3500);
         renderMixer();
       };
       box.querySelector('input').oninput = e => ids.forEach(id => player.setVolume(id, e.target.value / 100));
@@ -534,7 +539,7 @@ async function showSong(id) {
 
   // ---- Mi voz ----
   q('[data-focus]').onclick = () => {
-    const c = h(`<div><h3>¿Qué voz cantas?</h3><p>Tu voz queda al frente y las demás suenan suaves de fondo.</p>
+    const c = h(`<div><h3>¿Qué voz cantas?</h3><p>Tu voz queda al frente y el coro completo suena suave de fondo.</p>
       ${TRACK_IDS.filter(id => player.voice(id)?.ok).map(id => `<button class="opt" data-f="${id}"><span class="dot" style="background:${colorOf(id)}">${id}</span>${TRACK_NAMES[id]}</button>`).join('')}
       <button class="opt" data-f="-">Todas iguales (restablecer)</button></div>`);
     c.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
