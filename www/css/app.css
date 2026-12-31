@@ -161,6 +161,9 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .play-btn { width: 62px; height: 62px; border-radius: 50%; background: var(--gold); color: #1b150e; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(212,174,98,.25); }
 .play-btn:active { transform: scale(.95); }
 .play-btn svg { width: 30px; height: 30px; }
+.play-btn { position: relative; }
+.play-btn.busy::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 3px solid transparent; border-top-color: var(--gold); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .rate-btn { width: 46px; height: 46px; border-radius: 14px; font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
 .rate-btn:active { background: var(--surface-2); }
 

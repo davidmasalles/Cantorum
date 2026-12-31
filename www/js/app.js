@@ -398,6 +398,8 @@ async function showSong(id) {
     } else barEl.textContent = fmt(t);
   }
   player.addEventListener('time', updateUI);
+  player.addEventListener('busy', () => playBtn.classList.toggle('busy', !!player.busy));
+  player.addEventListener('mixerror', () => toast('Este teléfono no pudo preparar la mezcla; suena el coro completo.'));
   player.addEventListener('state', () => {
     playBtn.innerHTML = player.playing ? ICON.pause : ICON.play;
     playBtn.setAttribute('aria-label', player.playing ? 'Pausa' : 'Reproducir');
