@@ -950,10 +950,24 @@ async function showForm(id, secId = DEFAULT_SECTION) {
 
 // ---------- arranque ----------
 const SPLASH_MS = 5000;
+/** Música de entrada con el logo (5 s, entra y sale suave; el desvanecido ya viene en el archivo).
+ *  Si el navegador no deja sonar audio sin tocar la pantalla (Safari web), suena al tocar el logo. */
+function playIntro(splash) {
+  if (!splash) return;
+  const a = new Audio('audio/intro.mp3');
+  a.preload = 'auto';
+  const start = () => a.play().then(() => true).catch(() => false);
+  start().then(ok => {
+    if (ok) return;
+    const onTap = () => { if (document.getElementById('splash')) start(); };
+    splash.addEventListener('pointerdown', onTap, { once: true });
+  });
+}
 async function boot() {
   const t0 = performance.now();
   const splash = document.getElementById('splash');
   if (NATIVE) upd.markAppReady();
+  playIntro(splash);
   const refreshing = NATIVE ? store.refreshCatalog() : Promise.resolve(null);
   const preload = Promise.allSettled([
     refreshing,
