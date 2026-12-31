@@ -647,14 +647,10 @@ async function showSong(id) {
     else if (e.code === 'Escape' && fullscreen) setFullscreen(false);
   };
   document.addEventListener('keydown', onKey);
-  const onHide = () => { if (document.hidden) savePrefs(song.id, { time: player.currentTime }); };
-  document.addEventListener('visibilitychange', onHide);
 
   cleanup = () => {
-    savePrefs(song.id, { time: player.currentTime });
     player.unload(); score.destroy(); revokeUrls();
     document.removeEventListener('keydown', onKey);
-    document.removeEventListener('visibilitychange', onHide);
     document.removeEventListener('fullscreenchange', onFsChange);
     document.removeEventListener('webkitfullscreenchange', onFsChange);
     clearTimeout(hideTimer);
@@ -676,7 +672,8 @@ async function showSong(id) {
     }
   })();
   await loadVersion(false);
-  if (prefs.time && prefs.time < (player.duration || 0) - 2) { player.seek(prefs.time); updateUI(); }
+  // Cada vez que se entra a un canto, el reproductor empieza desde el principio
+  player.seek(0); updateUI();
   await scorePromise;
   score._userScrollAt = 0;
   if (barTimes) score.showBar(barAt(player.currentTime), true);
